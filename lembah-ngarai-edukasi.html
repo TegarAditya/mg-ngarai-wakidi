@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Edukasi Seni Rupa — Lembah Ngarai (Karya Wakidi)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-outer: #090b10;
+      --bg-stage: #12151c;
+      --bg-stage-center: #1a202c;
+      --bg-stage-edge: #0c0f15;
+      --glass-bg: rgba(15, 20, 30, 0.78);
+      --glass-bg-strong: rgba(12, 16, 25, 0.88);
+      --glass-border: rgba(255, 255, 255, 0.18);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --gold: #ffd166;
+      --cyan: #5b9bd5;
+      --emerald: #386641;
+      --sand: #c9a679;
+      --lime: #a7c957;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-outer);
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 16:9 Responsive Stage (1920x1080 proportion) */
+    .stage-16x9 {
+      position: relative;
+      width: min(100vw, calc(100vh * 16 / 9));
+      height: min(100vh, calc(100vw * 9 / 16));
+      aspect-ratio: 16 / 9;
+      container-type: size;
+      background: radial-gradient(circle at 50% 44%, var(--bg-stage-center) 0%, var(--bg-stage) 58%, var(--bg-stage-edge) 100%);
+      overflow: hidden;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.75);
+    }
+
+    /* Subtle gallery ambient grid / grain sheen */
+    .stage-ambient {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 2.2cqw 2.2cqw;
+      opacity: 0.55;
+      z-index: 1;
+    }
+
+    /* Framed 3:2 Artwork Container */
+    .artwork-frame {
+      position: absolute;
+      top: 46.5%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      height: 80cqh;
+      aspect-ratio: 3 / 2;
+      border-radius: 0.75cqw;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow:
+        0 1.8cqw 4.5cqw rgba(0, 0, 0, 0.65),
+        0 0 0 0.35cqw rgba(255, 255, 255, 0.03),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      background: #0d1017;
+      z-index: 5;
+    }
+
+    .camera-rig {
+      position: absolute;
+      inset: 0;
+      transform-origin: 50% 50%;
+      will-change: transform;
+    }
+
+    /* Slightly overscan 102% to cleanly crop thin edge border on source PNG */
+    .artwork-canvas {
+      position: absolute;
+      inset: -1%;
+      width: 102%;
+      height: 102%;
+    }
+
+    .artwork-img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
+
+    /* Dimming & Spotlight Layers */
+    .dim-overlay {
+      position: absolute;
+      inset: 0;
+      background: #080b12;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .spotlight-overlay {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 11;
+      background: radial-gradient(
+        circle at var(--sx, 50%) var(--sy, 50%),
+        rgba(8, 11, 18, 0) var(--r-inner, 14%),
+        rgba(8, 11, 18, 0.62) var(--r-outer, 42%),
+        rgba(6, 8, 14, 0.82) 100%
+      );
+    }
+
+    /* Artwork-locked SVG & HTML Annotation Overlays */
+    .artwork-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 20;
+      overflow: visible;
+    }
+
+    .artwork-annotations {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 25;
+    }
+
+    /* Pulsing Radar Dot */
+    .radar-dot {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 1.1cqw;
+      height: 1.1cqw;
+      pointer-events: none;
+    }
+
+    .radar-dot .core {
+      position: absolute;
+      inset: 22%;
+      border-radius: 50%;
+      background: var(--dot-color, var(--gold));
+      box-shadow: 0 0 0.7cqw var(--dot-color, var(--gold)), 0 0 0 2px rgba(255, 255, 255, 0.9);
+    }
+
+    .radar-dot .ring {
+      position: absolute;
+      inset: -45%;
+      border-radius: 50%;
+      border: 1.5px solid var(--dot-color, var(--gold));
+      animation: radarPulse 2s cubic-bezier(0.2, 0.65, 0.3, 1) infinite;
+    }
+
+    .radar-dot .ring-2 {
+      animation-delay: 1s;
+    }
+
+    @keyframes radarPulse {
+      0% { transform: scale(0.45); opacity: 0.95; }
+      100% { transform: scale(2.1); opacity: 0; }
+    }
+
+    /* Glassmorphic Callouts */
+    .callout-card {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-left: 0.24cqw solid var(--accent, var(--gold));
+      border-radius: 0.55cqw;
+      padding: 0.52cqw 0.85cqw;
+      box-shadow: 0 0.8cqw 2cqw rgba(0, 0, 0, 0.45);
+      white-space: nowrap;
+      will-change: opacity, transform;
+    }
+
+    .callout-card .label-title {
+      font-size: 1.05cqw;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    .callout-card .label-sub {
+      font-size: 0.78cqw;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-top: 0.14cqw;
+      line-height: 1.2;
+    }
+
+    /* Compact callouts inside zoomed cliff view */
+    .callout-compact {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: rgba(12, 16, 25, 0.84);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-left: 0.18cqw solid var(--accent, var(--gold));
+      border-radius: 0.42cqw;
+      padding: 0.36cqw 0.62cqw;
+      box-shadow: 0 0.5cqw 1.4cqw rgba(0, 0, 0, 0.52);
+      display: flex;
+      align-items: center;
+      gap: 0.4cqw;
+      white-space: nowrap;
+    }
+
+    .callout-compact .badge-icon {
+      width: 1.2cqw;
+      height: 1.2cqw;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 0.72cqw;
+      flex-shrink: 0;
+    }
+
+    .callout-compact .title {
+      font-size: 0.72cqw;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.15;
+    }
+
+    .callout-compact .desc {
+      font-size: 0.56cqw;
+      font-weight: 500;
+      color: var(--text-secondary);
+      line-height: 1.15;
+      margin-top: 0.06cqw;
+    }
+
+    /* Color Swatches (Segment 4) */
+    .swatch-card {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: center;
+      gap: 0.65cqw;
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      padding: 0.38cqw 0.9cqw 0.38cqw 0.42cqw;
+      box-shadow: 0 0.8cqw 2cqw rgba(0, 0, 0, 0.5);
+      white-space: nowrap;
+    }
+
+    .swatch-circle {
+      width: 2.15cqw;
+      height: 2.15cqw;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.35), 0 0 0.7cqw rgba(0, 0, 0, 0.4);
+      flex-shrink: 0;
+    }
+
+    .swatch-info .swatch-name {
+      font-size: 0.98cqw;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.15;
+    }
+
+    .swatch-info .swatch-hex {
+      font-size: 0.72cqw;
+      font-weight: 500;
+      color: var(--text-secondary);
+      line-height: 1.2;
+      margin-top: 0.08cqw;
+    }
+
+    /* Floating Concept Pill (Segment 3) */
+    .concept-pill {
+      position: absolute;
+      left: 50%;
+      bottom: 6%;
+      transform: translateX(-50%);
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 209, 102, 0.45);
+      border-radius: 999px;
+      padding: 0.45cqw 1.15cqw;
+      font-size: 0.95cqw;
+      font-weight: 600;
+      color: var(--gold);
+      letter-spacing: 0.02em;
+      box-shadow: 0 0.6cqw 1.8cqw rgba(0, 0, 0, 0.5);
+      white-space: nowrap;
+    }
+
+    /* Perspective Focus Boxes (Segment 6) */
+    .focus-zone {
+      position: absolute;
+      border-radius: 0.5cqw;
+      background: rgba(255, 255, 255, 0.03);
+      box-shadow: inset 0 0 1.4cqw rgba(0, 0, 0, 0.25);
+    }
+
+    .focus-zone .corner {
+      position: absolute;
+      width: 1.25cqw;
+      height: 1.25cqw;
+      border-color: var(--zone-color, var(--gold));
+      border-style: solid;
+      border-width: 0;
+    }
+
+    .focus-zone .tl { top: -1px; left: -1px; border-top-width: 0.22cqw; border-left-width: 0.22cqw; border-top-left-radius: 0.45cqw; }
+    .focus-zone .tr { top: -1px; right: -1px; border-top-width: 0.22cqw; border-right-width: 0.22cqw; border-top-right-radius: 0.45cqw; }
+    .focus-zone .bl { bottom: -1px; left: -1px; border-bottom-width: 0.22cqw; border-left-width: 0.22cqw; border-bottom-left-radius: 0.45cqw; }
+    .focus-zone .br { bottom: -1px; right: -1px; border-bottom-width: 0.22cqw; border-right-width: 0.22cqw; border-bottom-right-radius: 0.45cqw; }
+
+    .vanishing-tag {
+      position: absolute;
+      transform: translate(-50%, -140%);
+      background: rgba(12, 16, 25, 0.86);
+      border: 1px solid rgba(255, 209, 102, 0.55);
+      border-radius: 999px;
+      padding: 0.26cqw 0.72cqw;
+      font-size: 0.78cqw;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      box-shadow: 0 0.4cqw 1.2cqw rgba(0, 0, 0, 0.5);
+    }
+
+    /* Stage-level HUD Overlay */
+    .stage-hud {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    .stage-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 38;
+    }
+
+    /* Top-left Chapter Badge */
+    .chapter-badge {
+      position: absolute;
+      top: 3.4cqh;
+      left: 2.8cqw;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65cqw;
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      padding: 0.52cqw 1.15cqw 0.52cqw 0.72cqw;
+      box-shadow: 0 0.9cqw 2.4cqw rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      will-change: opacity, transform;
+    }
+
+    .chapter-badge .chapter-dot {
+      width: 0.68cqw;
+      height: 0.68cqw;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 0.7cqw var(--gold);
+    }
+
+    .chapter-badge .chapter-label {
+      font-size: 1.02cqw;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--text-primary);
+    }
+
+    /* Bottom-left Intro Title Card */
+    .title-card {
+      position: absolute;
+      left: 3.5cqw;
+      bottom: 16.5cqh;
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 0.8cqw;
+      padding: 1.15cqw 1.75cqw 1.15cqw 1.45cqw;
+      box-shadow: 0 1.2cqw 3.2cqw rgba(0, 0, 0, 0.55);
+      display: flex;
+      align-items: stretch;
+      gap: 1.05cqw;
+      opacity: 0;
+      will-change: opacity, transform;
+    }
+
+    .title-card .accent-bar {
+      width: 0.32cqw;
+      border-radius: 999px;
+      background: linear-gradient(180deg, var(--gold) 0%, #f4a261 100%);
+      box-shadow: 0 0 0.9cqw rgba(255, 209, 102, 0.45);
+    }
+
+    .title-card .kicker {
+      font-size: 0.78cqw;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.25cqw;
+    }
+
+    .title-card h1 {
+      font-size: 2.35cqw;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      line-height: 1.08;
+    }
+
+    .title-card .artist {
+      font-size: 1.1cqw;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-top: 0.35cqw;
+    }
+
+    /* Texture Loupe Showcase (Segment 5) */
+    .loupe-stage {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7cqw;
+      padding-bottom: 7cqh;
+      pointer-events: none;
+    }
+
+    .loupe-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.1cqw;
+      opacity: 0;
+      will-change: opacity, transform;
+    }
+
+    .loupe-lens {
+      position: relative;
+      width: 21cqw;
+      height: 21cqw;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 0.32cqw solid rgba(255, 255, 255, 0.85);
+      box-shadow:
+        0 1.4cqw 3.8cqw rgba(0, 0, 0, 0.7),
+        0 0 0 0.55cqw rgba(15, 20, 30, 0.65),
+        inset 0 0 1.6cqw rgba(0, 0, 0, 0.45);
+      background: #0d1017;
+    }
+
+    .loupe-lens img {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      /* Exact 3:2 aspect ratio preserved at 3.4x magnification: 510% / 340% = 1.5 */
+      width: 510%;
+      height: 340%;
+      max-width: none;
+      pointer-events: none;
+    }
+
+    .loupe-lens::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 44%, rgba(0, 0, 0, 0.18) 100%);
+      pointer-events: none;
+    }
+
+    .loupe-label {
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-top: 0.2cqw solid var(--loupe-accent, var(--gold));
+      border-radius: 0.65cqw;
+      padding: 0.62cqw 1.2cqw;
+      text-align: center;
+      box-shadow: 0 0.8cqw 2cqw rgba(0, 0, 0, 0.5);
+    }
+
+    .loupe-label .loupe-title {
+      font-size: 1.12cqw;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .loupe-label .loupe-sub {
+      font-size: 0.84cqw;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-top: 0.18cqw;
+    }
+
+    /* Subtitle HUD */
+    .subtitle-wrap {
+      position: absolute;
+      left: 50%;
+      bottom: 8.6cqh;
+      transform: translateX(-50%);
+      max-width: 74cqw;
+      pointer-events: none;
+      z-index: 45;
+      transition: bottom 0.28s ease;
+    }
+
+    .stage-16x9.controls-hidden .subtitle-wrap {
+      bottom: 3.8cqh;
+    }
+
+    .subtitle-box {
+      background: rgba(10, 13, 20, 0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 0.65cqw;
+      padding: 0.62cqw 1.35cqw;
+      text-align: center;
+      font-size: 1.22cqw;
+      font-weight: 500;
+      line-height: 1.45;
+      color: #f8fafc;
+      box-shadow: 0 0.8cqw 2.4cqw rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      transition: opacity 0.22s ease;
+    }
+
+    .subtitle-box.visible {
+      opacity: 1;
+    }
+
+    .stage-16x9.subtitles-disabled .subtitle-wrap {
+      display: none;
+    }
+
+    /* Minimal Bottom Playback Controls */
+    .controls-bar {
+      position: absolute;
+      left: 50%;
+      bottom: 1.8cqh;
+      transform: translateX(-50%);
+      width: 68cqw;
+      height: 5.2cqh;
+      background: rgba(14, 18, 28, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 999px;
+      padding: 0 1cqw;
+      display: flex;
+      align-items: center;
+      gap: 0.7cqw;
+      z-index: 60;
+      box-shadow: 0 0.8cqw 2.2cqw rgba(0, 0, 0, 0.55);
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+
+    .stage-16x9.controls-hidden .controls-bar {
+      opacity: 0;
+      transform: translate(-50%, 140%);
+      pointer-events: none;
+    }
+
+    .ctrl-btn {
+      width: 2.15cqw;
+      height: 2.15cqw;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-primary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+    }
+
+    .ctrl-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.93);
+    }
+
+    .ctrl-btn.primary {
+      background: var(--gold);
+      color: #11151d;
+      border-color: var(--gold);
+    }
+
+    .ctrl-btn.primary:hover {
+      background: #ffe08c;
+    }
+
+    .ctrl-btn svg {
+      width: 1.02cqw;
+      height: 1.02cqw;
+      fill: currentColor;
+    }
+
+    .ctrl-btn.stroke-icon svg {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .ctrl-btn.active-audio {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: rgba(255, 209, 102, 0.14);
+    }
+
+    /* Timeline Scrubber */
+    .scrubber {
+      position: relative;
+      flex: 1;
+      height: 1.8cqw;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    .scrubber-track {
+      position: relative;
+      width: 100%;
+      height: 0.38cqw;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      overflow: visible;
+    }
+
+    .scrubber-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--gold), #f4a261);
+    }
+
+    .scrubber-tick {
+      position: absolute;
+      top: -0.18cqw;
+      width: 1.5px;
+      height: 0.74cqw;
+      background: rgba(255, 255, 255, 0.38);
+      pointer-events: none;
+    }
+
+    .scrubber-thumb {
+      position: absolute;
+      top: 50%;
+      left: 0%;
+      width: 0.88cqw;
+      height: 0.88cqw;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid var(--gold);
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 0.6cqw rgba(255, 209, 102, 0.75);
+      pointer-events: none;
+      transition: transform 0.12s ease;
+    }
+
+    .scrubber:hover .scrubber-thumb {
+      transform: translate(-50%, -50%) scale(1.22);
+    }
+
+    .timecode {
+      font-size: 0.84cqw;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      padding: 0 0.25cqw;
+    }
+
+    /* Subtle hover reveal tab when controls are hidden for clean recording */
+    .reveal-controls-pill {
+      position: absolute;
+      left: 50%;
+      bottom: 0.6cqh;
+      transform: translateX(-50%);
+      background: rgba(14, 18, 28, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      padding: 0.22cqw 0.85cqw;
+      font-size: 0.72cqw;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      z-index: 65;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .stage-16x9.controls-hidden .reveal-controls-pill {
+      pointer-events: auto;
+    }
+
+    .stage-16x9.controls-hidden .reveal-controls-pill:hover {
+      opacity: 1;
+    }
+
+    .hidden-file-input {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <main class="stage-16x9" id="stage">
+    <div class="stage-ambient"></div>
+
+    <!-- Framed Artwork & Camera Rig -->
+    <section class="artwork-frame" id="artworkFrame" aria-label="Kanvas Lukisan Lembah Ngarai">
+      <div class="camera-rig" id="cameraRig">
+        <div class="artwork-canvas" id="artworkCanvas">
+          <img
+            class="artwork-img"
+            id="mainArtwork"
+            src="Lembah Ngarai Landscape.png"
+            alt="Lukisan Lembah Ngarai karya Wakidi"
+          />
+
+          <div class="dim-overlay" id="dimOverlay"></div>
+          <div class="spotlight-overlay" id="spotlightOverlay"></div>
+
+          <!-- Artwork-Locked SVG Layer (1500x1000 matches 3:2 image aspect ratio) -->
+          <svg class="artwork-svg" id="artworkSvg" viewBox="0 0 1500 1000" preserveAspectRatio="none">
+            <defs>
+              <filter id="goldGlow" x="-25%" y="-25%" width="150%" height="150%">
+                <feGaussianBlur stdDeviation="5.5" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+              <filter id="softGlow" x="-25%" y="-25%" width="150%" height="150%">
+                <feGaussianBlur stdDeviation="3.5" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+
+            <!-- Segment 2: Object Identification Leader Lines -->
+            <g id="svgObjGroup">
+              <path id="objLine1" d="M 750,200 L 895,130 L 1065,130" fill="none" stroke="#FFD166" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" pathLength="100" stroke-dasharray="102" stroke-dashoffset="102" opacity="0" filter="url(#softGlow)" />
+              <path id="objLine2" d="M 630,650 L 455,570 L 285,570" fill="none" stroke="#5B9BD5" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" pathLength="100" stroke-dasharray="102" stroke-dashoffset="102" opacity="0" filter="url(#softGlow)" />
+              <path id="objLine3" d="M 825,600 L 685,430 L 540,430" fill="none" stroke="#A7C957" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" pathLength="100" stroke-dasharray="102" stroke-dashoffset="102" opacity="0" filter="url(#softGlow)" />
+              <path id="objLine4" d="M 915,640 L 1035,730 L 1170,730" fill="none" stroke="#F4A261" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" pathLength="100" stroke-dasharray="102" stroke-dashoffset="102" opacity="0" filter="url(#softGlow)" />
+            </g>
+
+            <!-- Segment 3: Golden Vector Contour Lines (Garis & Bentuk) -->
+            <g id="svgContourGroup" fill="none" stroke="#FFD166" stroke-linecap="round" stroke-linejoin="round" filter="url(#goldGlow)">
+              <!-- Mountain Skyline -->
+              <path class="contour-path" data-start="26.0" data-dur="3.0" stroke-width="5.2" pathLength="100" stroke-dasharray="102" stroke-dashoffset="102" opacity="0"
+                d="M 150,305 C 330,275 500,200 660,115 C 700,90 740,80 795,74 C 865,115 990,175 1140,225 C 1260,255 1370,275 1455,285" />
+              <!-- Mountain Ridges -->
+              <path class="contour-path" data-start="27.2" data-dur="2.4" stroke-width="4.2" pathLength="100" stroke-dasharray="102" stroke-dashoffset="102" opacity="0"
+                d="M 470,295 C 555,245 630,195 685,172 C 745,195 835,235 950,275" />
+              <path class="contour-path" data-start="27.8" data-dur="1.8" stroke-width="3.8" pathLength="100" stroke-dasharray="102" stroke-dashoffset="102" opacity="0"
+                d="M 695,168 C 725,130 760,98 795,74" />
+              <!-- Left Canyon Rim & Cliff Base -->
+              <path class="contour-path" data-start="28.6" data-dur="2.5" stroke-width="4.8" pathLength="100" stroke-dasharray="102" stroke-dashoffset="102" opacity="0"
+                d="M 165,372 C 260,375 335,365 405,362 C 475,358 560,366 640,360 C 710,355 755,350 815,352" />
+              <path class="contour-path" data-start="29.4" data-dur="2.3" stroke-width="4.4" pathLength="100" stroke-dasharray="102" stroke-dashoffset="102" opacity="0"
+                d="M 355,615 C 395,555 440,515 510,492 C 585,468 675,455 785,442" />
+              <!-- Right Canyon Rim & Wall -->
+              <path class="contour-path" data-start="30.0" data-dur="2.4" stroke-width="4.8" pathLength="100" stroke-dasharray="102" stroke-dashoffset="102" opacity="0"
+                d="M 965,378 C 1030,360 1110,382 1210,378 C 1310,374 1400,385 1475,392" />
+              <path class="contour-path" data-start="30.6" data-dur="1.6" stroke-width="4.2" pathLength="100" stroke-dasharray="102" stroke-dashoffset="102" opacity="0"
+                d="M 922,575 C 945,510 960,445 975,385" />
+              <path class="contour-path" data-start="31.0" data-dur="2.0" stroke-width="4.4" pathLength="100" stroke-dasharray="102" stroke-dashoffset="102" opacity="0"
+                d="M 922,578 C 1020,565 1135,580 1245,602" />
+              <!-- Foreground Sweeping Slopes -->
+              <path class="contour-path" data-start="31.6" data-dur="2.4" stroke-width="4.5" pathLength="100" stroke-dasharray="102" stroke-dashoffset="102" opacity="0"
+                d="M 25,490 C 125,470 215,535 280,625 C 335,705 375,785 405,860" />
+              <path class="contour-path" data-start="32.0" data-dur="2.5" stroke-width="4.5" pathLength="100" stroke-dasharray="102" stroke-dashoffset="102" opacity="0"
+                d="M 790,825 C 920,765 1040,685 1185,620 C 1295,570 1395,515 1475,485" />
+              <!-- Winding River S-Curves -->
+              <path class="contour-path" data-start="32.5" data-dur="3.0" stroke-width="5.2" pathLength="100" stroke-dasharray="102" stroke-dashoffset="102" opacity="0"
+                d="M 885,445 C 835,455 770,468 805,488 C 725,505 565,525 495,565 C 445,595 510,620 605,642 C 675,658 635,682 585,712 C 555,735 615,762 795,795" />
+              <path class="contour-path" data-start="33.5" data-dur="2.2" stroke-width="4.2" pathLength="100" stroke-dasharray="102" stroke-dashoffset="102" opacity="0"
+                d="M 545,638 C 470,665 445,705 515,738 C 565,760 660,775 780,795" />
+            </g>
+
+            <!-- Segment 4A: Color Swatch Pointer Lines -->
+            <g id="svgSwatchGroup" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+              <path id="swLine1" d="M 1290,350 L 1255,235 L 1230,170" stroke="#A7C957" pathLength="100" stroke-dasharray="102" stroke-dashoffset="102" opacity="0" filter="url(#softGlow)" />
+              <path id="swLine2" d="M 1080,480 L 1165,595 L 1230,670" stroke="#C9A679" pathLength="100" stroke-dasharray="102" stroke-dashoffset="102" opacity="0" filter="url(#softGlow)" />
+              <path id="swLine3" d="M 240,470 L 255,590 L 270,680" stroke="#4F9D69" pathLength="100" stroke-dasharray="102" stroke-dashoffset="102" opacity="0" filter="url(#softGlow)" />
+              <path id="swLine4" d="M 510,110 L 385,155 L 255,170" stroke="#5B9BD5" pathLength="100" stroke-dasharray="102" stroke-dashoffset="102" opacity="0" filter="url(#softGlow)" />
+            </g>
+
+            <!-- Segment 4B: Light & Shadow Pointer Lines (Right Cliff Zoom) -->
+            <g id="svgChiaroGroup" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <path id="chLineLight" d="M 1035,460 L 920,390 L 795,390" stroke="#FFD166" pathLength="100" stroke-dasharray="102" stroke-dashoffset="102" opacity="0" filter="url(#softGlow)" />
+              <path id="chLineDark" d="M 1170,590 L 1215,640 L 1275,640" stroke="#7CC6FE" pathLength="100" stroke-dasharray="102" stroke-dashoffset="102" opacity="0" filter="url(#softGlow)" />
+            </g>
+
+            <!-- Segment 6: Perspective Convergence Lines & Depth Connector -->
+            <g id="svgPerspGroup" fill="none" stroke-linecap="round">
+              <!-- Horizon Reference Line -->
+              <line id="perspHorizon" x1="60" y1="430" x2="1440" y2="430" stroke="rgba(255, 255, 255, 0.36)" stroke-width="2" stroke-dasharray="10 10" />
+              <!-- Convergence Rays toward Vanishing Point (870, 430) -->
+              <path class="persp-ray" d="M 45,355 L 870,430" stroke="#FFD166" stroke-width="2.8" stroke-dasharray="12 8" pathLength="100" stroke-dashoffset="100" filter="url(#softGlow)" />
+              <path class="persp-ray" d="M 320,985 L 870,430" stroke="#FFD166" stroke-width="2.8" stroke-dasharray="12 8" pathLength="100" stroke-dashoffset="100" filter="url(#softGlow)" />
+              <path class="persp-ray" d="M 1465,375 L 870,430" stroke="#FFD166" stroke-width="2.8" stroke-dasharray="12 8" pathLength="100" stroke-dashoffset="100" filter="url(#softGlow)" />
+              <path class="persp-ray" d="M 1295,985 L 870,430" stroke="#FFD166" stroke-width="2.8" stroke-dasharray="12 8" pathLength="100" stroke-dashoffset="100" filter="url(#softGlow)" />
+              <!-- Depth comparison guide -->
+              <path id="perspCompareLine" d="M 465,785 C 570,715 620,625 655,540" stroke="#7CC6FE" stroke-width="2.6" stroke-dasharray="8 8" pathLength="100" stroke-dashoffset="100" />
+            </g>
+          </svg>
+
+          <!-- HTML Callouts Locked to Artwork Coordinates -->
+          <div class="artwork-annotations" id="artworkAnnotations">
+            <!-- Segment 2: 4 Object Pinpoints -->
+            <div id="obj1Wrap">
+              <div class="radar-dot" style="left: 50%; top: 20%; --dot-color: #FFD166;"><span class="ring"></span><span class="ring ring-2"></span><span class="core"></span></div>
+              <div class="callout-card" id="objCard1" style="left: 73%; top: 13%; --accent: #FFD166;">
+                <div class="label-title">Perbukitan &amp; Gunung</div>
+                <div class="label-sub">Latar belakang menjulang</div>
+              </div>
+            </div>
+            <div id="obj2Wrap">
+              <div class="radar-dot" style="left: 42%; top: 65%; --dot-color: #5B9BD5;"><span class="ring"></span><span class="ring ring-2"></span><span class="core"></span></div>
+              <div class="callout-card" id="objCard2" style="left: 19%; top: 57%; --accent: #5B9BD5;">
+                <div class="label-title">Sungai Berkelok</div>
+                <div class="label-sub">Mengalir di dasar lembah</div>
+              </div>
+            </div>
+            <div id="obj3Wrap">
+              <div class="radar-dot" style="left: 55%; top: 60%; --dot-color: #A7C957;"><span class="ring"></span><span class="ring ring-2"></span><span class="core"></span></div>
+              <div class="callout-card" id="objCard3" style="left: 34%; top: 43%; --accent: #A7C957;">
+                <div class="label-title">Persawahan</div>
+                <div class="label-sub">Hamparan hijau subur</div>
+              </div>
+            </div>
+            <div id="obj4Wrap">
+              <div class="radar-dot" style="left: 61%; top: 64%; --dot-color: #F4A261;"><span class="ring"></span><span class="ring ring-2"></span><span class="core"></span></div>
+              <div class="callout-card" id="objCard4" style="left: 79%; top: 73%; --accent: #F4A261;">
+                <div class="label-title">Rumah-rumah Kecil</div>
+                <div class="label-sub">Gugusan hunian di lembah</div>
+              </div>
+            </div>
+
+            <!-- Segment 3: Floating Concept Tag -->
+            <div class="concept-pill" id="contourPill">Garis Lengkung &amp; Meliuk — Kesan Alami &amp; Dinamis</div>
+
+            <!-- Segment 4A: 4 Color Swatches -->
+            <div id="sw1Wrap">
+              <div class="radar-dot" style="left: 86%; top: 35%; --dot-color: #A7C957;"><span class="ring"></span><span class="core"></span></div>
+              <div class="swatch-card" id="swCard1" style="left: 80%; top: 17%;">
+                <span class="swatch-circle" style="background: #A7C957;"></span>
+                <div class="swatch-info">
+                  <div class="swatch-name">Tanah</div>
+                  <div class="swatch-hex">Hijau Kekuningan · #A7C957</div>
+                </div>
+              </div>
+            </div>
+            <div id="sw2Wrap">
+              <div class="radar-dot" style="left: 72%; top: 48%; --dot-color: #C9A679;"><span class="ring"></span><span class="core"></span></div>
+              <div class="swatch-card" id="swCard2" style="left: 80%; top: 68%;">
+                <span class="swatch-circle" style="background: #C9A679;"></span>
+                <div class="swatch-info">
+                  <div class="swatch-name">Batuan Tebing</div>
+                  <div class="swatch-hex">Cokelat Krem · #C9A679</div>
+                </div>
+              </div>
+            </div>
+            <div id="sw3Wrap">
+              <div class="radar-dot" style="left: 16%; top: 47%; --dot-color: #386641;"><span class="ring"></span><span class="core"></span></div>
+              <div class="swatch-card" id="swCard3" style="left: 19%; top: 69%;">
+                <span class="swatch-circle" style="background: #386641;"></span>
+                <div class="swatch-info">
+                  <div class="swatch-name">Pepohonan</div>
+                  <div class="swatch-hex">Hijau Rimbun · #386641</div>
+                </div>
+              </div>
+            </div>
+            <div id="sw4Wrap">
+              <div class="radar-dot" style="left: 34%; top: 11%; --dot-color: #5B9BD5;"><span class="ring"></span><span class="core"></span></div>
+              <div class="swatch-card" id="swCard4" style="left: 18%; top: 17%;">
+                <span class="swatch-circle" style="background: #5B9BD5;"></span>
+                <div class="swatch-info">
+                  <div class="swatch-name">Langit</div>
+                  <div class="swatch-hex">Biru Cerah · #5B9BD5</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Segment 4B: Light vs Shadow on Right Cliff -->
+            <div id="chiaroLightWrap">
+              <div class="radar-dot" style="left: 69%; top: 46%; --dot-color: #FFD166;"><span class="ring"></span><span class="core"></span></div>
+              <div class="callout-compact" id="chiaroLightCard" style="left: 52%; top: 39%; --accent: #FFD166;">
+                <span class="badge-icon" style="background: rgba(255, 209, 102, 0.2); color: #FFD166;">☀</span>
+                <div>
+                  <div class="title">Sisi Terang (Cahaya)</div>
+                  <div class="desc">Dinding tebing terkena cahaya matahari</div>
+                </div>
+              </div>
+            </div>
+            <div id="chiaroDarkWrap">
+              <div class="radar-dot" style="left: 78%; top: 59%; --dot-color: #7CC6FE;"><span class="ring"></span><span class="core"></span></div>
+              <div class="callout-compact" id="chiaroDarkCard" style="left: 85%; top: 64%; --accent: #7CC6FE;">
+                <span class="badge-icon" style="background: rgba(124, 198, 254, 0.2); color: #7CC6FE;">☾</span>
+                <div>
+                  <div class="title">Sisi Gelap (Bayangan)</div>
+                  <div class="desc">Celah tebing &amp; rimbunan pohon teduh</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Segment 5: Sample Target Rings for Texture Loupes -->
+            <div id="texSampleRough" class="radar-dot" style="left: 15%; top: 66%; --dot-color: #F4A261;">
+              <span class="ring"></span><span class="ring ring-2"></span><span class="core"></span>
+            </div>
+            <div id="texSampleSmooth" class="radar-dot" style="left: 33%; top: 12%; --dot-color: #7CC6FE;">
+              <span class="ring"></span><span class="ring ring-2"></span><span class="core"></span>
+            </div>
+
+            <!-- Segment 6: Vanishing Point & Focus Boxes -->
+            <div id="perspVpWrap">
+              <div class="radar-dot" style="left: 58%; top: 43%; --dot-color: #FFD166;">
+                <span class="ring"></span><span class="ring ring-2"></span><span class="core"></span>
+              </div>
+              <div class="vanishing-tag" style="left: 58%; top: 43%;">Titik Hilang</div>
+            </div>
+
+            <div class="focus-zone" id="zoneForeground" style="left: 4%; top: 63%; width: 27%; height: 33%; --zone-color: #F4A261;">
+              <span class="corner tl"></span><span class="corner tr"></span>
+              <span class="corner bl"></span><span class="corner br"></span>
+              <div class="callout-card" style="left: 52%; top: -18%; --accent: #F4A261;">
+                <div class="label-title">Objek Depan (Foreground)</div>
+                <div class="label-sub">Ukuran Besar &amp; Detail Jelas</div>
+              </div>
+            </div>
+
+            <div class="focus-zone" id="zoneBackground" style="left: 43%; top: 10%; width: 24%; height: 59%; --zone-color: #7CC6FE;">
+              <span class="corner tl"></span><span class="corner tr"></span>
+              <span class="corner bl"></span><span class="corner br"></span>
+              <div class="callout-card" style="left: 152%; top: 22%; --accent: #7CC6FE;">
+                <div class="label-title">Objek Jauh (Background)</div>
+                <div class="label-sub">Ukuran Kecil &amp; Tampak Samar</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stage-Level SVG Overlay (Connects Sample Dots on Artwork to Texture Loupes) -->
+    <svg class="stage-svg" id="stageSvg" viewBox="0 0 1600 900" preserveAspectRatio="none">
+      <path id="loupeLineRough" d="M 0,0 L 0,0" fill="none" stroke="#F4A261" stroke-width="2.6" stroke-dasharray="8 7" stroke-linecap="round" opacity="0" />
+      <path id="loupeLineSmooth" d="M 0,0 L 0,0" fill="none" stroke="#7CC6FE" stroke-width="2.6" stroke-dasharray="8 7" stroke-linecap="round" opacity="0" />
+    </svg>
+
+    <!-- Stage-Level HUD -->
+    <div class="stage-hud">
+      <!-- Chapter Indicator Badge (Top Left) -->
+      <div class="chapter-badge" id="chapterBadge">
+        <span class="chapter-dot" id="chapterDot"></span>
+        <span class="chapter-label" id="chapterLabel">01. GARIS &amp; BENTUK</span>
+      </div>
+
+      <!-- Intro Title Card (Bottom Left) -->
+      <div class="title-card" id="titleCard">
+        <div class="accent-bar"></div>
+        <div>
+          <div class="kicker">Apresiasi Seni Rupa</div>
+          <h1>Lembah Ngarai</h1>
+          <div class="artist">Karya: Wakidi</div>
+        </div>
+      </div>
+
+      <!-- Segment 5: Dual Circular Texture Loupes -->
+      <div class="loupe-stage" id="loupeStage">
+        <div class="loupe-unit" id="loupeRough">
+          <div class="loupe-lens" id="loupeLensRough" style="border-color: #F4A261;">
+            <img src="Lembah Ngarai Landscape.png" alt="Detail Tekstur Kasar" style="transform: translate(-15%, -66%);" />
+          </div>
+          <div class="loupe-label" style="--loupe-accent: #F4A261;">
+            <div class="loupe-title">Tekstur Kasar</div>
+            <div class="loupe-sub">Goresan Tebal &amp; Tajam</div>
+          </div>
+        </div>
+
+        <div class="loupe-unit" id="loupeSmooth">
+          <div class="loupe-lens" id="loupeLensSmooth" style="border-color: #7CC6FE;">
+            <img src="Lembah Ngarai Landscape.png" alt="Detail Tekstur Halus" style="transform: translate(-33%, -12%);" />
+          </div>
+          <div class="loupe-label" style="--loupe-accent: #7CC6FE;">
+            <div class="loupe-title">Tekstur Halus</div>
+            <div class="loupe-sub">Sapuan Rata &amp; Lembut</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Subtitle Overlay -->
+    <div class="subtitle-wrap">
+      <div class="subtitle-box" id="subtitleBox"></div>
+    </div>
+
+    <!-- Minimal Bottom Controls -->
+    <footer class="controls-bar" id="controlsBar">
+      <button class="ctrl-btn primary" id="btnPlayPause" title="Putar / Jeda (Spasi)" aria-label="Putar atau Jeda">
+        <svg id="iconPlay" viewBox="0 0 24 24"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.68-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14z" /></svg>
+        <svg id="iconPause" viewBox="0 0 24 24" style="display: none;"><path d="M6.5 4h3.5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6.5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm7.5 0h3.5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H14a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z" /></svg>
+      </button>
+
+      <button class="ctrl-btn stroke-icon" id="btnRestart" title="Ulang dari Awal (R)" aria-label="Ulang dari Awal">
+        <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg>
+      </button>
+
+      <div class="scrubber" id="scrubber" role="slider" aria-label="Garis Waktu Presentasi" aria-valuemin="0" aria-valuemax="108" aria-valuenow="0">
+        <div class="scrubber-track" id="scrubberTrack">
+          <div class="scrubber-fill" id="scrubberFill"></div>
+          <!-- Chapter Markers: 10s, 20s, 42s, 65s, 84s out of 108s -->
+          <span class="scrubber-tick" style="left: 9.26%;" title="00:10 Identifikasi Objek"></span>
+          <span class="scrubber-tick" style="left: 18.52%;" title="00:20 Garis & Bentuk"></span>
+          <span class="scrubber-tick" style="left: 38.89%;" title="00:42 Warna & Gelap Terang"></span>
+          <span class="scrubber-tick" style="left: 60.19%;" title="01:05 Tekstur"></span>
+          <span class="scrubber-tick" style="left: 77.78%;" title="01:24 Ruang & Perspektif"></span>
+          <div class="scrubber-thumb" id="scrubberThumb"></div>
+        </div>
+      </div>
+
+      <div class="timecode" id="timecode">00:00 / 01:48</div>
+
+      <button class="ctrl-btn stroke-icon active-audio" id="btnAudio" title="Bisukan / Aktifkan Audio VO (M)" aria-label="Bisukan atau Aktifkan Audio VO">
+        <svg id="iconVolOn" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z" /><path d="M15.5 8.5a5 5 0 0 1 0 7" /><path d="M18.5 5.5a9 9 0 0 1 0 13" /></svg>
+        <svg id="iconVolOff" viewBox="0 0 24 24" style="display: none;"><path d="M11 5L6 9H2v6h4l5 4V5z" /><path d="M22 9l-6 6" /><path d="M16 9l6 6" /></svg>
+      </button>
+
+      <button class="ctrl-btn stroke-icon active-audio" id="btnSubtitle" title="Nonaktifkan / Aktifkan Subtitle (C)" aria-label="Aktifkan atau Nonaktifkan Subtitle" aria-pressed="true">
+        <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M9.5 10.5a2 2 0 1 0 0 3" /><path d="M16.5 10.5a2 2 0 1 0 0 3" /><path id="iconSubSlash" d="M3 3l18 18" style="display: none;" /></svg>
+      </button>
+
+      <button class="ctrl-btn stroke-icon" id="btnHideHud" title="Sembunyikan Panel Kontrol untuk Rekam Layar (H)" aria-label="Sembunyikan Kontrol">
+        <svg viewBox="0 0 24 24"><path d="M17.94 17.94A10.9 10.9 0 0 1 12 19c-7 0-11-7-11-7a21.8 21.8 0 0 1 5.06-5.94" /><path d="M1 1l22 22" /><path d="M9.9 4.24A10.7 10.7 0 0 1 12 4c7 0 11 7 11 7a21.7 21.7 0 0 1-2.16 3.19" /></svg>
+      </button>
+
+      <button class="ctrl-btn stroke-icon" id="btnFullscreen" title="Layar Penuh (F)" aria-label="Layar Penuh">
+        <svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3" /><path d="M21 8V5a2 2 0 0 0-2-2h-3" /><path d="M3 16v3a2 2 0 0 0 2 2h3" /><path d="M16 21h3a2 2 0 0 0 2-2v-3" /></svg>
+      </button>
+    </footer>
+
+    <button class="reveal-controls-pill" id="btnRevealControls">Tampilkan Kontrol (H)</button>
+    <audio id="voAudio" src="VO test.webm" preload="auto"></audio>
+  </main>
+
+  <script>
+    (() => {
+      const DURATION = 108.0; // 01:48
+
+      // DOM References
+      const stage = document.getElementById('stage');
+      const cameraRig = document.getElementById('cameraRig');
+      const dimOverlay = document.getElementById('dimOverlay');
+      const spotlightOverlay = document.getElementById('spotlightOverlay');
+      const chapterBadge = document.getElementById('chapterBadge');
+      const chapterDot = document.getElementById('chapterDot');
+      const chapterLabel = document.getElementById('chapterLabel');
+      const titleCard = document.getElementById('titleCard');
+      const subtitleBox = document.getElementById('subtitleBox');
+
+      // Playback UI
+      const btnPlayPause = document.getElementById('btnPlayPause');
+      const iconPlay = document.getElementById('iconPlay');
+      const iconPause = document.getElementById('iconPause');
+      const btnRestart = document.getElementById('btnRestart');
+      const scrubber = document.getElementById('scrubber');
+      const scrubberFill = document.getElementById('scrubberFill');
+      const scrubberThumb = document.getElementById('scrubberThumb');
+      const timecodeEl = document.getElementById('timecode');
+      const btnAudio = document.getElementById('btnAudio');
+      const iconVolOn = document.getElementById('iconVolOn');
+      const iconVolOff = document.getElementById('iconVolOff');
+      const voAudio = document.getElementById('voAudio');
+      const btnSubtitle = document.getElementById('btnSubtitle');
+      const iconSubSlash = document.getElementById('iconSubSlash');
+      const btnHideHud = document.getElementById('btnHideHud');
+      const btnRevealControls = document.getElementById('btnRevealControls');
+      const btnFullscreen = document.getElementById('btnFullscreen');
+
+      // Segment 2: Object Identification
+      const objItems = [
+        { wrap: document.getElementById('obj1Wrap'), card: document.getElementById('objCard1'), line: document.getElementById('objLine1'), start: 12.0 },
+        { wrap: document.getElementById('obj2Wrap'), card: document.getElementById('objCard2'), line: document.getElementById('objLine2'), start: 14.0 },
+        { wrap: document.getElementById('obj3Wrap'), card: document.getElementById('objCard3'), line: document.getElementById('objLine3'), start: 16.0 },
+        { wrap: document.getElementById('obj4Wrap'), card: document.getElementById('objCard4'), line: document.getElementById('objLine4'), start: 17.0 }
+      ];
+
+      // Segment 3: Contours
+      const contourPaths = Array.from(document.querySelectorAll('.contour-path')).map((el) => ({
+        el,
+        start: parseFloat(el.dataset.start),
+        dur: parseFloat(el.dataset.dur)
+      }));
+      const contourPill = document.getElementById('contourPill');
+
+      // Segment 4A: Swatches
+      const swatchItems = [
+        { wrap: document.getElementById('sw1Wrap'), card: document.getElementById('swCard1'), line: document.getElementById('swLine1'), start: 46.0 },
+        { wrap: document.getElementById('sw2Wrap'), card: document.getElementById('swCard2'), line: document.getElementById('swLine2'), start: 47.5 },
+        { wrap: document.getElementById('sw3Wrap'), card: document.getElementById('swCard3'), line: document.getElementById('swLine3'), start: 49.0 },
+        { wrap: document.getElementById('sw4Wrap'), card: document.getElementById('swCard4'), line: document.getElementById('swLine4'), start: 50.5 }
+      ];
+
+      // Segment 4B: Light & Shadow
+      const chiaroLightWrap = document.getElementById('chiaroLightWrap');
+      const chiaroLightCard = document.getElementById('chiaroLightCard');
+      const chLineLight = document.getElementById('chLineLight');
+      const chiaroDarkWrap = document.getElementById('chiaroDarkWrap');
+      const chiaroDarkCard = document.getElementById('chiaroDarkCard');
+      const chLineDark = document.getElementById('chLineDark');
+
+      // Segment 5: Texture Loupes
+      const texSampleRough = document.getElementById('texSampleRough');
+      const texSampleSmooth = document.getElementById('texSampleSmooth');
+      const loupeRough = document.getElementById('loupeRough');
+      const loupeSmooth = document.getElementById('loupeSmooth');
+      const loupeLensRough = document.getElementById('loupeLensRough');
+      const loupeLensSmooth = document.getElementById('loupeLensSmooth');
+      const loupeLineRough = document.getElementById('loupeLineRough');
+      const loupeLineSmooth = document.getElementById('loupeLineSmooth');
+
+      // Segment 6: Space & Perspective
+      const perspHorizon = document.getElementById('perspHorizon');
+      const perspRays = Array.from(document.querySelectorAll('.persp-ray'));
+      const perspCompareLine = document.getElementById('perspCompareLine');
+      const perspVpWrap = document.getElementById('perspVpWrap');
+      const zoneForeground = document.getElementById('zoneForeground');
+      const zoneBackground = document.getElementById('zoneBackground');
+
+      // Subtitles aligned precisely to transcript timestamps
+      const SUBTITLES = [
+        { start: 0.4, end: 9.5, text: 'Sekarang, yuk kita amati lukisan Lembah Ngarai karya Wakidi berikut ini.' },
+        { start: 10.0, end: 15.5, text: 'Nah di lukisan ini kita bisa melihat berbagai objek seperti perbukitan, sungai berkelok,' },
+        { start: 15.5, end: 19.6, text: 'persawahan dan rumah-rumah kecil.' },
+        { start: 20.0, end: 22.3, text: 'Lalu, unsur rupa apa saja ya yang ada dalam lukisan ini?' },
+        { start: 22.3, end: 25.9, text: 'Yang pertama, garis dan bentuk. Coba perhatikan bagian bukit dan ngarainya.' },
+        { start: 25.9, end: 33.6, text: 'Garis-garis yang meliuk dan melengkung di sini, membantu memperlihatkan bentuk perbukitan' },
+        { start: 33.6, end: 41.5, text: 'sekaligus memberikan kesan alami dan dinamis.' },
+        { start: 42.0, end: 45.8, text: 'Berikutnya, warna dan gelap terang.' },
+        { start: 45.8, end: 54.8, text: 'Nah warna di sini digunakan untuk membedakan bagian tanah, batuan, pepohonan dan langit.' },
+        { start: 54.8, end: 64.5, text: 'Sementara itu, perbedaan gelap dan terang juga membantu memperjelas bentuk objek serta memberikan kesan kedalaman pada pemandangan.' },
+        { start: 65.0, end: 69.8, text: 'Selanjutnya ada tekstur. Nah, lewat goresan dan sapuan catnya...' },
+        { start: 69.8, end: 76.5, text: '...kita bisa melihat perbedaan tekstur pada permukaan tanah dan batuan,' },
+        { start: 76.5, end: 83.5, text: 'ada yang tampak kasar dan ada juga yang terlihat lebih halus.' },
+        { start: 84.0, end: 88.0, text: 'Terakhir, ruang dan perspektif.' },
+        { start: 88.0, end: 95.0, text: 'Coba bandingkan ukuran dan posisi objek yang berada di bagian depan dengan objek di kejauhan.' },
+        { start: 95.0, end: 103.5, text: 'Nah, perbedaan ukuran dan posisinya membuat pemandangan terlihat lebih luas dan memiliki kedalaman.' }
+      ];
+
+      // Chapters
+      const CHAPTERS = [
+        { start: 22.0, end: 41.9, label: '01. GARIS & BENTUK', color: '#FFD166' },
+        { start: 42.0, end: 64.9, label: '02. WARNA & GELAP TERANG', color: '#5B9BD5' },
+        { start: 65.0, end: 83.9, label: '03. TEKSTUR', color: '#F4A261' },
+        { start: 84.0, end: 105.5, label: '04. RUANG & PERSPEKTIF', color: '#7CC6FE' }
+      ];
+
+      // Easing & Math Utilities
+      const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+      const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+      const easeOutBack = (t) => {
+        const c1 = 1.70158;
+        const c3 = c1 + 1;
+        return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+      };
+
+      const ramp = (t, t0, t1, ease = easeInOutCubic) => {
+        if (t <= t0) return 0;
+        if (t >= t1) return 1;
+        return ease((t - t0) / (t1 - t0));
+      };
+
+      // Returns 0 -> 1 -> 0 envelope across [start, end]
+      const band = (t, start, end, fadeIn = 0.45, fadeOut = 0.55) => {
+        if (t <= start || t >= end) return 0;
+        const inAlpha = t < start + fadeIn ? easeOutCubic((t - start) / fadeIn) : 1;
+        const outAlpha = t > end - fadeOut ? easeInOutCubic((end - t) / fadeOut) : 1;
+        return Math.min(inAlpha, outAlpha);
+      };
+
+      const formatTime = (sec) => {
+        const s = Math.max(0, Math.floor(sec));
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+      };
+
+      // Camera State Evaluator (Smooth Pan & Zoom)
+      function evalCamera(t) {
+        let scale = 1.0;
+        let tx = 0.0;
+        let ty = 0.0;
+
+        if (t < 9.0) {
+          // Seg 1: Slow gentle zoom-in on full painting
+          scale = lerp(1.0, 1.075, ramp(t, 0.0, 9.0, easeInOutCubic));
+        } else if (t < 10.6) {
+          // Pull back to wide view for object identification
+          scale = lerp(1.075, 1.0, ramp(t, 9.0, 10.6, easeInOutCubic));
+        } else if (t < 24.0) {
+          scale = 1.0;
+        } else if (t < 40.8) {
+          // Seg 3: Subtle push-in while contours draw
+          scale = lerp(1.0, 1.055, ramp(t, 24.0, 40.0, easeInOutCubic));
+        } else if (t < 42.5) {
+          scale = lerp(1.055, 1.0, ramp(t, 40.8, 42.5, easeInOutCubic));
+        } else if (t < 54.6) {
+          scale = 1.0;
+        } else if (t < 64.5) {
+          // Seg 4B: Pan & zoom into right canyon cliff (x: 75%, y: 45%)
+          const pIn = ramp(t, 54.6, 56.8, easeInOutCubic);
+          scale = lerp(1.0, 1.62, pIn);
+          tx = lerp(0.0, -18.0, pIn);
+          ty = lerp(0.0, 4.0, pIn);
+        } else if (t < 66.8) {
+          // Pull back to wide view for Texture segment
+          const pOut = ramp(t, 64.5, 66.8, easeInOutCubic);
+          scale = lerp(1.62, 1.0, pOut);
+          tx = lerp(-18.0, 0.0, pOut);
+          ty = lerp(4.0, 0.0, pOut);
+        } else if (t < 85.0) {
+          scale = 1.0;
+        } else if (t < 101.0) {
+          // Seg 6: Gentle forward drift during perspective analysis
+          scale = lerp(1.0, 1.05, ramp(t, 86.0, 100.5, easeInOutCubic));
+        } else {
+          // Outro: Smooth zoom-out back to unobstructed frame
+          scale = lerp(1.05, 1.0, ramp(t, 101.0, 107.8, easeInOutCubic));
+        }
+
+        return { scale, tx, ty };
+      }
+
+      // Compute stage-space SVG coordinates from an element's center
+      function elementCenterInStage(el) {
+        const stRect = stage.getBoundingClientRect();
+        const elRect = el.getBoundingClientRect();
+        if (!stRect.width || !stRect.height) return { x: 0, y: 0 };
+        const x = ((elRect.left + elRect.width * 0.5 - stRect.left) / stRect.width) * 1600;
+        const y = ((elRect.top + elRect.height * 0.5 - stRect.top) / stRect.height) * 900;
+        return { x, y };
+      }
+
+      // Master Deterministic Timeline Render
+      let currentTime = 0;
+      let isPlaying = false;
+      let lastFrameMs = null;
+      let syncedAudio = voAudio;
+      let audioError = false;
+      let pendingAudioSeek = null;
+
+      function syncAudioPosition(sec) {
+        if (!syncedAudio || audioError) return;
+        if (syncedAudio.readyState >= 1 && Number.isFinite(syncedAudio.duration)) {
+          syncedAudio.currentTime = Math.min(sec, Math.max(0, syncedAudio.duration - 0.02));
+          pendingAudioSeek = null;
+        } else {
+          pendingAudioSeek = sec;
+        }
+      }
+
+      voAudio.addEventListener('loadedmetadata', () => {
+        if (pendingAudioSeek !== null) {
+          syncAudioPosition(pendingAudioSeek);
+        }
+      });
+
+      voAudio.addEventListener('error', () => {
+        audioError = true;
+        btnAudio.classList.remove('active-audio');
+        btnAudio.title = 'Audio VO (VO test.webm) tidak dapat dimuat';
+      });
+
+      function renderAtTime(t) {
+        currentTime = Math.max(0, Math.min(DURATION, t));
+
+        // 1. Camera Transform
+        const cam = evalCamera(currentTime);
+        cameraRig.style.transform = `scale(${cam.scale.toFixed(4)}) translate(${cam.tx.toFixed(3)}%, ${cam.ty.toFixed(3)}%)`;
+
+        // 2. Dimming & Spotlight Layers
+        const dimContour = band(currentTime, 25.6, 42.0, 1.0, 0.8) * 0.48;
+        const dimTexture = band(currentTime, 69.8, 83.8, 0.7, 0.8) * 0.46;
+        dimOverlay.style.opacity = Math.max(dimContour, dimTexture).toFixed(3);
+
+        // Spotlight for right cliff (55s - 64.5s) & perspective vignette (88s - 101s)
+        const spotCliff = band(currentTime, 55.2, 64.6, 0.8, 0.7);
+        const spotObj = band(currentTime, 11.5, 20.0, 0.7, 0.6) * 0.35;
+        const spotPersp = band(currentTime, 88.0, 101.5, 0.8, 0.8) * 0.32;
+
+        if (spotCliff > 0.01) {
+          spotlightOverlay.style.setProperty('--sx', '73%');
+          spotlightOverlay.style.setProperty('--sy', '51%');
+          spotlightOverlay.style.setProperty('--r-inner', '16%');
+          spotlightOverlay.style.setProperty('--r-outer', '38%');
+          spotlightOverlay.style.opacity = (spotCliff * 0.75).toFixed(3);
+        } else if (spotObj > 0.01) {
+          spotlightOverlay.style.setProperty('--sx', '52%');
+          spotlightOverlay.style.setProperty('--sy', '48%');
+          spotlightOverlay.style.setProperty('--r-inner', '28%');
+          spotlightOverlay.style.setProperty('--r-outer', '58%');
+          spotlightOverlay.style.opacity = spotObj.toFixed(3);
+        } else if (spotPersp > 0.01) {
+          spotlightOverlay.style.setProperty('--sx', '52%');
+          spotlightOverlay.style.setProperty('--sy', '48%');
+          spotlightOverlay.style.setProperty('--r-inner', '32%');
+          spotlightOverlay.style.setProperty('--r-outer', '62%');
+          spotlightOverlay.style.opacity = spotPersp.toFixed(3);
+        } else {
+          spotlightOverlay.style.opacity = '0';
+        }
+
+        // 3. Intro Title Card (00:01 - 00:09)
+        const titleAlpha = band(currentTime, 1.0, 9.0, 0.75, 0.7);
+        titleCard.style.opacity = titleAlpha.toFixed(3);
+        const titleSlide = lerp(18, 0, ramp(currentTime, 1.0, 1.85, easeOutCubic));
+        titleCard.style.transform = `translateY(${titleSlide.toFixed(1)}px)`;
+
+        // 4. Chapter Badge (Top-Left)
+        let activeChapter = null;
+        for (const ch of CHAPTERS) {
+          if (currentTime >= ch.start && currentTime <= ch.end) {
+            activeChapter = ch;
+            break;
+          }
+        }
+        if (activeChapter) {
+          const chAlpha = band(currentTime, activeChapter.start, activeChapter.end, 0.45, 0.45);
+          chapterLabel.textContent = activeChapter.label;
+          chapterDot.style.background = activeChapter.color;
+          chapterDot.style.boxShadow = `0 0 0.7cqw ${activeChapter.color}`;
+          chapterBadge.style.opacity = chAlpha.toFixed(3);
+          const chSlide = lerp(-16, 0, ramp(currentTime, activeChapter.start, activeChapter.start + 0.5, easeOutCubic));
+          chapterBadge.style.transform = `translateX(${chSlide.toFixed(1)}px)`;
+        } else {
+          chapterBadge.style.opacity = '0';
+        }
+
+        // 5. Segment 2: Object Identification (12s - 20s)
+        const objFadeOut = currentTime >= 19.0 ? 1 - ramp(currentTime, 19.0, 20.0) : 1;
+        for (const item of objItems) {
+          const appear = ramp(currentTime, item.start, item.start + 0.55, easeOutCubic);
+          const lineProg = ramp(currentTime, item.start + 0.12, item.start + 0.85, easeInOutCubic);
+          const cardPop = ramp(currentTime, item.start + 0.42, item.start + 1.05, easeOutCubic);
+          const alpha = Math.min(appear, objFadeOut);
+
+          item.wrap.style.opacity = alpha.toFixed(3);
+          item.line.style.strokeDashoffset = (102 * (1 - lineProg)).toFixed(2);
+          item.line.style.opacity = (lineProg > 0.001 ? objFadeOut * clamp01(lineProg * 6) : 0).toFixed(3);
+          item.card.style.opacity = (cardPop * objFadeOut).toFixed(3);
+          const s = lerp(0.88, 1.0, cardPop);
+          item.card.style.transform = `translate(-50%, -50%) scale(${s.toFixed(3)})`;
+        }
+
+        // 6. Segment 3: Golden Vector Contours (26s - 41.8s)
+        const contourFadeOut = currentTime >= 40.8 ? 1 - ramp(currentTime, 40.8, 41.9) : 1;
+        const pulseGlow = 0.86 + 0.14 * Math.sin(currentTime * 3.4);
+        for (const p of contourPaths) {
+          const draw = ramp(currentTime, p.start, p.start + p.dur, easeInOutCubic);
+          p.el.style.strokeDashoffset = (102 * (1 - draw)).toFixed(2);
+          p.el.style.opacity = (draw > 0.001 ? contourFadeOut * pulseGlow * clamp01(draw * 6) : 0).toFixed(3);
+        }
+        const pillAlpha = band(currentTime, 28.8, 41.4, 0.6, 0.7);
+        contourPill.style.opacity = pillAlpha.toFixed(3);
+        contourPill.style.transform = `translateX(-50%) translateY(${lerp(10, 0, ramp(currentTime, 28.8, 29.5, easeOutCubic)).toFixed(1)}px)`;
+
+        // 7. Segment 4A: 4 Color Swatches (46s - 54.8s)
+        const swFadeOut = currentTime >= 53.8 ? 1 - ramp(currentTime, 53.8, 54.8) : 1;
+        for (const sw of swatchItems) {
+          const appear = ramp(currentTime, sw.start, sw.start + 0.45, easeOutCubic);
+          const lineProg = ramp(currentTime, sw.start + 0.1, sw.start + 0.75, easeInOutCubic);
+          const cardPop = ramp(currentTime, sw.start + 0.35, sw.start + 0.9, easeOutBack);
+          const alpha = Math.min(appear, swFadeOut);
+
+          sw.wrap.style.opacity = alpha.toFixed(3);
+          sw.line.style.strokeDashoffset = (102 * (1 - lineProg)).toFixed(2);
+          sw.line.style.opacity = (lineProg > 0.001 ? swFadeOut * clamp01(lineProg * 6) : 0).toFixed(3);
+          sw.card.style.opacity = (clamp01(cardPop) * swFadeOut).toFixed(3);
+          sw.card.style.transform = `translate(-50%, -50%) scale(${lerp(0.84, 1.0, cardPop).toFixed(3)})`;
+        }
+
+        // 8. Segment 4B: Light & Shadow on Right Cliff (56.2s - 64.5s)
+        const chFadeOut = currentTime >= 63.5 ? 1 - ramp(currentTime, 63.5, 64.5) : 1;
+        const lightIn = ramp(currentTime, 56.2, 56.9, easeOutCubic);
+        const lightLine = ramp(currentTime, 56.3, 57.1, easeInOutCubic);
+        const lightCard = ramp(currentTime, 56.6, 57.3, easeOutCubic);
+        chiaroLightWrap.style.opacity = (lightIn * chFadeOut).toFixed(3);
+        chLineLight.style.strokeDashoffset = (102 * (1 - lightLine)).toFixed(2);
+        chLineLight.style.opacity = (lightLine > 0.001 ? chFadeOut * clamp01(lightLine * 6) : 0).toFixed(3);
+        chiaroLightCard.style.opacity = (lightCard * chFadeOut).toFixed(3);
+        chiaroLightCard.style.transform = `translate(-50%, -50%) scale(${lerp(0.9, 1.0, lightCard).toFixed(3)})`;
+
+        const darkIn = ramp(currentTime, 58.2, 58.9, easeOutCubic);
+        const darkLine = ramp(currentTime, 58.3, 59.1, easeInOutCubic);
+        const darkCard = ramp(currentTime, 58.6, 59.3, easeOutCubic);
+        chiaroDarkWrap.style.opacity = (darkIn * chFadeOut).toFixed(3);
+        chLineDark.style.strokeDashoffset = (102 * (1 - darkLine)).toFixed(2);
+        chLineDark.style.opacity = (darkLine > 0.001 ? chFadeOut * clamp01(darkLine * 6) : 0).toFixed(3);
+        chiaroDarkCard.style.opacity = (darkCard * chFadeOut).toFixed(3);
+        chiaroDarkCard.style.transform = `translate(-50%, -50%) scale(${lerp(0.9, 1.0, darkCard).toFixed(3)})`;
+
+        // 9. Segment 5: Texture Loupes (70s - 83.6s)
+        const texOut = currentTime >= 82.5 ? 1 - ramp(currentTime, 82.5, 83.6) : 1;
+        const roughPop = ramp(currentTime, 70.4, 71.2, easeOutBack);
+        const smoothPop = ramp(currentTime, 72.8, 73.6, easeOutBack);
+        const roughAlpha = clamp01(roughPop) * texOut;
+        const smoothAlpha = clamp01(smoothPop) * texOut;
+
+        texSampleRough.style.opacity = (ramp(currentTime, 70.0, 70.6) * texOut).toFixed(3);
+        texSampleSmooth.style.opacity = (ramp(currentTime, 72.4, 73.0) * texOut).toFixed(3);
+
+        loupeRough.style.opacity = roughAlpha.toFixed(3);
+        loupeRough.style.transform = `scale(${lerp(0.72, 1.0, roughPop).toFixed(3)})`;
+        loupeSmooth.style.opacity = smoothAlpha.toFixed(3);
+        loupeSmooth.style.transform = `scale(${lerp(0.72, 1.0, smoothPop).toFixed(3)})`;
+
+        if (roughAlpha > 0.02 || smoothAlpha > 0.02) {
+          const dotR = elementCenterInStage(texSampleRough);
+          const lensR = elementCenterInStage(loupeLensRough);
+          loupeLineRough.setAttribute('d', `M ${dotR.x.toFixed(1)},${dotR.y.toFixed(1)} Q ${(dotR.x + lensR.x) * 0.5},${(dotR.y + lensR.y) * 0.5 + 45} ${lensR.x.toFixed(1)},${lensR.y.toFixed(1)}`);
+          loupeLineRough.style.opacity = (roughAlpha * 0.85).toFixed(3);
+
+          const dotS = elementCenterInStage(texSampleSmooth);
+          const lensS = elementCenterInStage(loupeLensSmooth);
+          loupeLineSmooth.setAttribute('d', `M ${dotS.x.toFixed(1)},${dotS.y.toFixed(1)} Q ${(dotS.x + lensS.x) * 0.5},${(dotS.y + lensS.y) * 0.5 - 45} ${lensS.x.toFixed(1)},${lensS.y.toFixed(1)}`);
+          loupeLineSmooth.style.opacity = (smoothAlpha * 0.85).toFixed(3);
+        } else {
+          loupeLineRough.style.opacity = '0';
+          loupeLineSmooth.style.opacity = '0';
+        }
+
+        // 10. Segment 6: Space & Perspective (88s - 102s)
+        const perspOut = currentTime >= 101.0 ? 1 - ramp(currentTime, 101.0, 102.3) : 1;
+        const horizonAlpha = ramp(currentTime, 88.0, 88.8) * perspOut;
+        perspHorizon.style.opacity = horizonAlpha.toFixed(3);
+
+        const vpAlpha = ramp(currentTime, 88.3, 89.0) * perspOut;
+        perspVpWrap.style.opacity = vpAlpha.toFixed(3);
+
+        perspRays.forEach((ray, idx) => {
+          const rayDraw = ramp(currentTime, 88.4 + idx * 0.2, 89.8 + idx * 0.2, easeInOutCubic);
+          ray.style.strokeDashoffset = (100 * (1 - rayDraw)).toFixed(2);
+          ray.style.opacity = (rayDraw > 0 ? perspOut * 0.92 : 0).toFixed(3);
+        });
+
+        const fgPop = ramp(currentTime, 90.5, 91.2, easeOutCubic);
+        zoneForeground.style.opacity = (fgPop * perspOut).toFixed(3);
+        zoneForeground.style.transform = `scale(${lerp(0.94, 1.0, fgPop).toFixed(3)})`;
+
+        const bgPop = ramp(currentTime, 93.5, 94.2, easeOutCubic);
+        zoneBackground.style.opacity = (bgPop * perspOut).toFixed(3);
+        zoneBackground.style.transform = `scale(${lerp(0.94, 1.0, bgPop).toFixed(3)})`;
+
+        const cmpDraw = ramp(currentTime, 94.2, 95.4, easeInOutCubic);
+        perspCompareLine.style.strokeDashoffset = (100 * (1 - cmpDraw)).toFixed(2);
+        perspCompareLine.style.opacity = (cmpDraw > 0 ? perspOut * 0.85 : 0).toFixed(3);
+
+        // 11. Subtitle Sync
+        let activeSub = '';
+        for (const sub of SUBTITLES) {
+          if (currentTime >= sub.start && currentTime <= sub.end) {
+            activeSub = sub.text;
+            break;
+          }
+        }
+        if (activeSub) {
+          if (subtitleBox.textContent !== activeSub) {
+            subtitleBox.textContent = activeSub;
+          }
+          subtitleBox.classList.add('visible');
+        } else {
+          subtitleBox.classList.remove('visible');
+        }
+
+        // 12. Scrubber & Timecode UI
+        const pct = (currentTime / DURATION) * 100;
+        scrubberFill.style.width = `${pct.toFixed(3)}%`;
+        scrubberThumb.style.left = `${pct.toFixed(3)}%`;
+        scrubber.setAttribute('aria-valuenow', currentTime.toFixed(1));
+        timecodeEl.textContent = `${formatTime(currentTime)} / ${formatTime(DURATION)}`;
+      }
+
+      // Playback Loop
+      function tick(nowMs) {
+        if (!isPlaying) {
+          lastFrameMs = null;
+          return;
+        }
+        if (lastFrameMs === null) {
+          lastFrameMs = nowMs;
+        }
+        const dt = (nowMs - lastFrameMs) / 1000;
+        lastFrameMs = nowMs;
+
+        let nextTime = (!audioError && syncedAudio && !syncedAudio.paused && !syncedAudio.ended && syncedAudio.readyState >= 2 && Number.isFinite(syncedAudio.currentTime))
+          ? syncedAudio.currentTime
+          : currentTime + dt;
+        if (nextTime >= DURATION) {
+          nextTime = DURATION;
+          renderAtTime(nextTime);
+          pause();
+          return;
+        }
+
+        renderAtTime(nextTime);
+        requestAnimationFrame(tick);
+      }
+
+      function play() {
+        if (currentTime >= DURATION - 0.05) {
+          currentTime = 0;
+        }
+        isPlaying = true;
+        iconPlay.style.display = 'none';
+        iconPause.style.display = 'block';
+        if (syncedAudio && !audioError) {
+          syncAudioPosition(currentTime);
+          const withinAudio = !Number.isFinite(syncedAudio.duration) || currentTime < syncedAudio.duration - 0.02;
+          if (withinAudio) {
+            syncedAudio.play().catch(() => {});
+          }
+        }
+        lastFrameMs = null;
+        requestAnimationFrame(tick);
+      }
+
+      function pause() {
+        isPlaying = false;
+        iconPlay.style.display = 'block';
+        iconPause.style.display = 'none';
+        if (syncedAudio && !syncedAudio.paused) {
+          syncedAudio.pause();
+        }
+      }
+
+      function togglePlayPause() {
+        if (isPlaying) pause();
+        else play();
+      }
+
+      function restart() {
+        currentTime = 0;
+        syncAudioPosition(0);
+        renderAtTime(0);
+        play();
+      }
+
+      function seekTo(sec) {
+        const clamped = Math.max(0, Math.min(DURATION, sec));
+        syncAudioPosition(clamped);
+        if (isPlaying && syncedAudio && !audioError) {
+          const withinAudio = !Number.isFinite(syncedAudio.duration) || clamped < syncedAudio.duration - 0.02;
+          if (withinAudio && syncedAudio.paused) {
+            syncedAudio.play().catch(() => {});
+          }
+        }
+        renderAtTime(clamped);
+      }
+
+      // Scrubber Pointer Interaction (Click + Drag)
+      let isDraggingScrubber = false;
+      function seekFromClientX(clientX) {
+        const rect = scrubber.getBoundingClientRect();
+        const ratio = clamp01((clientX - rect.left) / rect.width);
+        seekTo(ratio * DURATION);
+      }
+
+      scrubber.addEventListener('pointerdown', (e) => {
+        isDraggingScrubber = true;
+        scrubber.setPointerCapture(e.pointerId);
+        seekFromClientX(e.clientX);
+      });
+      scrubber.addEventListener('pointermove', (e) => {
+        if (isDraggingScrubber) seekFromClientX(e.clientX);
+      });
+      scrubber.addEventListener('pointerup', (e) => {
+        isDraggingScrubber = false;
+        if (scrubber.hasPointerCapture(e.pointerId)) {
+          scrubber.releasePointerCapture(e.pointerId);
+        }
+      });
+
+      // Control Buttons
+      btnPlayPause.addEventListener('click', togglePlayPause);
+      btnRestart.addEventListener('click', restart);
+
+      // Mute / Unmute VO Audio Toggle
+      function toggleMute() {
+        voAudio.muted = !voAudio.muted;
+        iconVolOn.style.display = voAudio.muted ? 'none' : 'block';
+        iconVolOff.style.display = voAudio.muted ? 'block' : 'none';
+        btnAudio.classList.toggle('active-audio', !voAudio.muted);
+      }
+      btnAudio.addEventListener('click', toggleMute);
+
+      // Enable / Disable Subtitle Toggle
+      let subtitlesEnabled = true;
+      function toggleSubtitles() {
+        subtitlesEnabled = !subtitlesEnabled;
+        stage.classList.toggle('subtitles-disabled', !subtitlesEnabled);
+        btnSubtitle.classList.toggle('active-audio', subtitlesEnabled);
+        btnSubtitle.setAttribute('aria-pressed', subtitlesEnabled ? 'true' : 'false');
+        iconSubSlash.style.display = subtitlesEnabled ? 'none' : 'block';
+      }
+      btnSubtitle.addEventListener('click', toggleSubtitles);
+
+      // Hide / Reveal Controls for Clean Screen Recording
+      function toggleControlsVisibility() {
+        stage.classList.toggle('controls-hidden');
+      }
+      btnHideHud.addEventListener('click', toggleControlsVisibility);
+      btnRevealControls.addEventListener('click', toggleControlsVisibility);
+
+      // Fullscreen Toggle
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          stage.requestFullscreen().catch(() => {});
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+      }
+      btnFullscreen.addEventListener('click', toggleFullscreen);
+
+      // Keyboard Shortcuts
+      window.addEventListener('keydown', (e) => {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          togglePlayPause();
+        } else if (e.key === 'r' || e.key === 'R') {
+          e.preventDefault();
+          restart();
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          seekTo(currentTime + 2);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          seekTo(currentTime - 2);
+        } else if (e.key === 'h' || e.key === 'H') {
+          e.preventDefault();
+          toggleControlsVisibility();
+        } else if (e.key === 'm' || e.key === 'M') {
+          e.preventDefault();
+          toggleMute();
+        } else if (e.key === 'c' || e.key === 'C') {
+          e.preventDefault();
+          toggleSubtitles();
+        } else if (e.key === 'f' || e.key === 'F') {
+          e.preventDefault();
+          toggleFullscreen();
+        }
+      });
+
+      window.addEventListener('resize', () => renderAtTime(currentTime));
+
+      // Initial Paint at 00:00 (Ready to Play)
+      renderAtTime(0);
+    })();
+  </script>
+</body>
+</html>
