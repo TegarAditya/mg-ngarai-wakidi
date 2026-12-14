@@ -9,10 +9,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-outer: #090b10;
+      --bg-outer: #0a0e12;
       --bg-stage: #12151c;
       --bg-stage-center: #1a202c;
       --bg-stage-edge: #0c0f15;
+      --backdrop-sky: rgba(91, 155, 213, 0.22);
+      --backdrop-cliff: rgba(201, 166, 121, 0.17);
+      --backdrop-valley: rgba(56, 102, 65, 0.26);
+      --frame-accent: rgba(226, 195, 145, 0.44);
       --glass-bg: rgba(15, 20, 30, 0.78);
       --glass-bg-strong: rgba(12, 16, 25, 0.88);
       --glass-border: rgba(255, 255, 255, 0.18);
@@ -51,20 +55,24 @@
       height: min(100vh, calc(100vw * 9 / 16));
       aspect-ratio: 16 / 9;
       container-type: size;
-      background: radial-gradient(circle at 50% 44%, var(--bg-stage-center) 0%, var(--bg-stage) 58%, var(--bg-stage-edge) 100%);
+      background:
+        radial-gradient(ellipse 85% 48% at 50% -6%, var(--backdrop-sky) 0%, transparent 72%),
+        radial-gradient(ellipse 68% 58% at 52% 47%, var(--backdrop-cliff) 0%, transparent 70%),
+        radial-gradient(ellipse 92% 50% at 50% 108%, var(--backdrop-valley) 0%, transparent 72%),
+        linear-gradient(180deg, #131b26 0%, #14191f 48%, #101715 100%);
       overflow: hidden;
       box-shadow: 0 24px 80px rgba(0, 0, 0, 0.75);
     }
 
-    /* Subtle gallery ambient grid / grain sheen */
+    /* Painterly canvas weave & outer gallery vignette */
     .stage-ambient {
       position: absolute;
       inset: 0;
       pointer-events: none;
-      background-image:
-        radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-      background-size: 2.2cqw 2.2cqw;
-      opacity: 0.55;
+      background:
+        radial-gradient(ellipse 82% 82% at 50% 47%, transparent 56%, rgba(6, 9, 13, 0.62) 100%),
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.016) 0 1px, transparent 1px 0.35cqw),
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.016) 0 1px, transparent 1px 0.35cqw);
       z-index: 1;
     }
 
@@ -77,14 +85,29 @@
       height: 80cqh;
       aspect-ratio: 3 / 2;
       border-radius: 0.75cqw;
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      border: 1px solid var(--frame-accent);
       box-shadow:
-        0 1.8cqw 4.5cqw rgba(0, 0, 0, 0.65),
-        0 0 0 0.35cqw rgba(255, 255, 255, 0.03),
-        inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+        0 0.6cqw 1.4cqw rgba(4, 7, 11, 0.68),
+        0 2.0cqw 4.8cqw rgba(3, 6, 10, 0.74),
+        0 3.6cqw 8.2cqw rgba(2, 5, 9, 0.62),
+        0 0 4.5cqw rgba(201, 166, 121, 0.14),
+        0 0 0 0.28cqw rgba(201, 166, 121, 0.09);
       overflow: hidden;
       background: #0d1017;
       z-index: 5;
+    }
+
+    .artwork-frame::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      z-index: 35;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 243, 214, 0.28),
+        inset 0 0 0 1px rgba(201, 166, 121, 0.16),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.45);
     }
 
     .camera-rig {
