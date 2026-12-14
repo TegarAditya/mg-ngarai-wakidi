@@ -1,0 +1,2012 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Motion Graphics Edukasi Seni Rupa — Lembah Ngarai (Scrapbook Journal)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Lora:ital,wght@0,500;0,600;1,400&family=Patrick+Hand&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --dock-h: 54px;
+      --paper-base: #f4efe6;
+      --paper-card: #fcf9f2;
+      --ink-dark: #2c241e;
+      --ink-muted: #65574a;
+      --accent-orange: #e76f51;
+      --accent-ochre: #e9c46a;
+    }
+
+    body.clean-mode {
+      --dock-h: 0px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #1c1815;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      color: var(--ink-dark);
+    }
+
+    .app-shell {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 45%, #2a241f 0%, #15120f 100%);
+    }
+
+    .stage-viewport {
+      width: 100%;
+      height: calc(100vh - var(--dock-h));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Exact 16:9 Responsive Container (scales seamlessly up to 1920x1080) */
+    .stage-16x9 {
+      position: relative;
+      width: min(100vw, calc((100vh - var(--dock-h)) * 16 / 9));
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      container-type: inline-size;
+      background-color: var(--paper-base);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    /* ==================== JOURNAL DESK BACKGROUND ==================== */
+    .journal-desk {
+      position: absolute;
+      inset: 0;
+      background-color: #f4efe6;
+      background-image:
+        radial-gradient(rgba(110, 86, 62, 0.08) 0.07cqw, transparent 0.07cqw),
+        radial-gradient(rgba(145, 118, 90, 0.06) 0.05cqw, transparent 0.05cqw),
+        radial-gradient(ellipse at 12% 14%, rgba(232, 206, 172, 0.35) 0%, transparent 45%),
+        radial-gradient(ellipse at 88% 84%, rgba(213, 189, 158, 0.32) 0%, transparent 48%),
+        radial-gradient(ellipse at 50% 50%, rgba(255, 252, 245, 0.45) 35%, rgba(221, 206, 184, 0.55) 100%);
+      background-size: 1.4cqw 1.4cqw, 2.3cqw 2.3cqw, 100% 100%, 100% 100%, 100% 100%;
+      background-position: 0 0, 0.7cqw 1.1cqw, 0 0, 0 0, 0 0;
+    }
+
+    .paper-noise-overlay {
+      position: absolute;
+      inset: 0;
+      opacity: 0.24;
+      pointer-events: none;
+      mix-blend-mode: multiply;
+    }
+
+    /* Subtle notebook spine shadow & faint art-journal border ticks */
+    .journal-binding {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 2.2cqw;
+      background: linear-gradient(90deg, rgba(95, 75, 55, 0.18) 0%, rgba(95, 75, 55, 0.06) 55%, transparent 100%);
+      pointer-events: none;
+    }
+
+    .journal-stitches {
+      position: absolute;
+      top: 3cqw;
+      bottom: 3cqw;
+      left: 0.85cqw;
+      width: 0.22cqw;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(122, 97, 72, 0.35) 0 0.7cqw,
+        transparent 0.7cqw 1.5cqw
+      );
+      pointer-events: none;
+    }
+
+    .journal-corner-doodle {
+      position: absolute;
+      pointer-events: none;
+      opacity: 0.35;
+    }
+
+    .doodle-top-right {
+      top: 1.8cqw;
+      right: 2.2cqw;
+      font-family: 'Caveat', cursive;
+      font-size: 1.15cqw;
+      color: #8a7765;
+      letter-spacing: 0.03em;
+      transform: rotate(2deg);
+    }
+
+    /* ==================== CAMERA RIG & PAINTING POSTCARD ==================== */
+    .camera-rig {
+      position: absolute;
+      inset: 0;
+      transform-origin: 50% 50%;
+      will-change: transform;
+    }
+
+    .painting-slot {
+      position: absolute;
+      left: 50%;
+      top: 47.5%;
+      width: 65cqw;
+      transform: translate(-50%, -50%);
+      will-change: transform;
+    }
+
+    .painting-card {
+      position: relative;
+      width: 100%;
+      padding: 1.25cqw;
+      background: var(--paper-card);
+      border-radius: 0.25cqw;
+      box-shadow:
+        0 1.3cqw 2.8cqw rgba(48, 35, 22, 0.22),
+        0 0.35cqw 0.9cqw rgba(48, 35, 22, 0.14),
+        inset 0 0 0 0.08cqw rgba(160, 140, 118, 0.35);
+      transform-origin: 50% 50%;
+      will-change: transform, opacity;
+    }
+
+    /* Subtle paper texture edge on postcard mat */
+    .painting-card::after {
+      content: "";
+      position: absolute;
+      inset: 0.45cqw;
+      border: 0.06cqw solid rgba(185, 165, 140, 0.22);
+      pointer-events: none;
+    }
+
+    .painting-canvas {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 2;
+      overflow: hidden;
+      background: #d8d2c7;
+      box-shadow: inset 0 0 0.4cqw rgba(0, 0, 0, 0.15);
+    }
+
+    .painting-img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      /* Trims only the outer 1.5% black border line of the source PNG cleanly */
+      transform: scale(1.032);
+      transform-origin: 50% 50%;
+    }
+
+    /* ==================== WASHI TAPE STRIPS ==================== */
+    .washi-tape {
+      position: absolute;
+      z-index: 25;
+      height: 2.7cqw;
+      pointer-events: none;
+      filter: drop-shadow(0 0.18cqw 0.25cqw rgba(45, 32, 18, 0.22));
+      will-change: transform, opacity, clip-path;
+    }
+
+    .washi-tape-inner {
+      width: 100%;
+      height: 100%;
+      opacity: 0.86;
+      clip-path: polygon(
+        0% 6%, 2.5% 0%, 1.2% 18%, 3% 34%, 0.8% 50%, 2.8% 66%, 1% 83%, 2.5% 100%,
+        97.5% 96%, 99% 80%, 97% 64%, 99.2% 48%, 97.2% 31%, 99% 16%, 97.5% 0%
+      );
+    }
+
+    .washi-tl {
+      top: -0.75cqw;
+      left: -2.2cqw;
+      width: 10.8cqw;
+      transform: rotate(-34deg);
+    }
+
+    .washi-tl .washi-tape-inner {
+      background:
+        repeating-linear-gradient(
+          -45deg,
+          rgba(163, 189, 152, 0.85) 0 0.7cqw,
+          rgba(235, 226, 200, 0.88) 0.7cqw 1.35cqw,
+          rgba(219, 179, 126, 0.78) 1.35cqw 1.75cqw
+        );
+    }
+
+    .washi-br {
+      bottom: -0.65cqw;
+      right: -2.3cqw;
+      width: 11.2cqw;
+      transform: rotate(-31deg);
+    }
+
+    .washi-br .washi-tape-inner {
+      background:
+        radial-gradient(circle, rgba(255, 248, 236, 0.88) 0.14cqw, transparent 0.16cqw) 0 0 / 0.8cqw 0.8cqw,
+        linear-gradient(135deg, rgba(224, 138, 107, 0.84), rgba(209, 114, 83, 0.86));
+    }
+
+    /* ==================== TORN PAPER & TITLE LABEL ==================== */
+    .torn-drop {
+      filter: drop-shadow(0 0.25cqw 0.45cqw rgba(42, 30, 18, 0.24));
+      will-change: transform, opacity;
+    }
+
+    .torn-paper-box {
+      background: #faf3e0;
+      background-image: linear-gradient(175deg, rgba(255, 255, 255, 0.5) 0%, rgba(236, 224, 198, 0.4) 100%);
+      clip-path: polygon(
+        1% 5%, 6% 1%, 14% 4%, 22% 0%, 31% 3%, 42% 1%, 53% 4%, 64% 0%, 75% 3%, 86% 1%, 94% 4%, 99% 2%,
+        98% 22%, 100% 42%, 98% 63%, 99.5% 82%, 98% 97%,
+        90% 99%, 79% 96%, 68% 100%, 57% 97%, 45% 99%, 34% 96%, 22% 100%, 11% 97%, 2% 99%,
+        0% 80%, 1.8% 58%, 0.4% 35%, 1.5% 18%
+      );
+    }
+
+    .title-tag-wrap {
+      position: absolute;
+      left: -1.6cqw;
+      bottom: 2.1cqw;
+      z-index: 28;
+      transform-origin: 10% 80%;
+    }
+
+    .title-tag-card {
+      padding: 0.7cqw 1.65cqw 0.8cqw 1.5cqw;
+      background: #fff9ec;
+      border-left: 0.35cqw solid #e76f51;
+    }
+
+    .title-tag-kicker {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.68cqw;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #b45338;
+      margin-bottom: 0.1cqw;
+    }
+
+    .title-tag-main {
+      font-family: 'Caveat', cursive;
+      font-weight: 700;
+      font-size: 2.15cqw;
+      line-height: 1.05;
+      color: #2b2119;
+      white-space: nowrap;
+    }
+
+    /* ==================== PAINTING RELATIVE OVERLAYS ==================== */
+    .painting-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .overlay-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    /* Tracing paper (Kertas Kalkir) */
+    .tracing-paper {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 30% 35%, rgba(255, 253, 248, 0.56) 0%, rgba(246, 240, 228, 0.48) 100%);
+      backdrop-filter: blur(0.6px);
+      box-shadow: inset 0 0 2.4cqw rgba(190, 175, 152, 0.35);
+      border: 0.12cqw dashed rgba(155, 138, 118, 0.4);
+      transform-origin: 0% 50%;
+      will-change: transform, opacity;
+    }
+
+    .tracing-paper-badge {
+      position: absolute;
+      right: 1.2cqw;
+      top: 1.1cqw;
+      font-family: 'Caveat', cursive;
+      font-size: 1.35cqw;
+      font-weight: 600;
+      color: #7c6753;
+      background: rgba(255, 251, 242, 0.85);
+      padding: 0.15cqw 0.7cqw;
+      border-radius: 0.25cqw;
+      transform: rotate(1.8deg);
+      box-shadow: 0 0.12cqw 0.3cqw rgba(0, 0, 0, 0.1);
+    }
+
+    .crayon-note-label {
+      position: absolute;
+      left: 5%;
+      bottom: 6%;
+      padding: 0.4cqw 1cqw;
+      background: rgba(255, 249, 236, 0.92);
+      font-family: 'Caveat', cursive;
+      font-weight: 700;
+      font-size: 1.65cqw;
+      color: #c84b2d;
+      transform: rotate(-2.5deg);
+      box-shadow: 0 0.2cqw 0.45cqw rgba(40, 25, 15, 0.18);
+    }
+
+    /* ==================== OBJECT CALLOUTS (00:10 - 00:19) ==================== */
+    .pushpin {
+      position: absolute;
+      width: 1.9cqw;
+      height: 1.9cqw;
+      transform: translate(-50%, -82%);
+      z-index: 20;
+      will-change: transform, opacity;
+    }
+
+    .obj-tag-wrap {
+      position: absolute;
+      z-index: 22;
+      transform-origin: 50% 50%;
+      will-change: transform, opacity;
+    }
+
+    .obj-tag {
+      padding: 0.48cqw 1.05cqw;
+      background: #fff9ea;
+      font-family: 'Patrick Hand', cursive;
+      font-size: 1.38cqw;
+      line-height: 1.15;
+      color: #271f19;
+      white-space: nowrap;
+      border-bottom: 0.18cqw solid rgba(190, 165, 130, 0.45);
+    }
+
+    /* ==================== CHAPTER STICKY NOTE (TOP-LEFT) ==================== */
+    .sticky-note-wrap {
+      position: absolute;
+      left: 2.3cqw;
+      top: 2.1cqw;
+      z-index: 35;
+      width: 17.6cqw;
+      transform-origin: 18% 12%;
+      will-change: transform, opacity;
+    }
+
+    .sticky-paperclip {
+      position: absolute;
+      top: -1.35cqw;
+      left: 1.8cqw;
+      width: 2.1cqw;
+      height: 3.4cqw;
+      z-index: 4;
+      pointer-events: none;
+      filter: drop-shadow(0 0.14cqw 0.18cqw rgba(0, 0, 0, 0.24));
+    }
+
+    .sticky-note-card {
+      position: relative;
+      padding: 1.35cqw 1.25cqw 1.15cqw 1.25cqw;
+      border-radius: 0.2cqw 0.2cqw 1.4cqw 0.2cqw;
+      background: #fff3b0;
+      box-shadow:
+        0 0.7cqw 1.4cqw rgba(48, 35, 22, 0.22),
+        0 0.18cqw 0.35cqw rgba(48, 35, 22, 0.14);
+      transition: background-color 0.28s ease;
+    }
+
+    /* Subtle folded corner highlight on sticky note */
+    .sticky-note-card::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 1.45cqw;
+      height: 1.45cqw;
+      background: linear-gradient(135deg, rgba(0, 0, 0, 0.08) 45%, rgba(255, 255, 255, 0.45) 55%);
+      border-top-left-radius: 0.3cqw;
+      pointer-events: none;
+    }
+
+    .sticky-kicker {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.66cqw;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(45, 34, 24, 0.65);
+      margin-bottom: 0.25cqw;
+    }
+
+    .sticky-title {
+      font-family: 'Caveat', cursive;
+      font-weight: 700;
+      font-size: 2.05cqw;
+      line-height: 1.05;
+      color: #241b14;
+    }
+
+    .sticky-sub {
+      margin-top: 0.32cqw;
+      font-family: 'Lora', serif;
+      font-style: italic;
+      font-size: 0.78cqw;
+      line-height: 1.3;
+      color: rgba(45, 34, 24, 0.8);
+    }
+
+    /* ==================== STAGE UI LAYER (SWATCHES, CUTOUTS, POLAROIDS) ==================== */
+    .stage-ui-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    /* Paint Swatches (00:46 - 00:54) */
+    .swatch-stack {
+      position: absolute;
+      right: 3.0cqw;
+      top: 6.2cqw;
+      width: 16.5cqw;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5cqw;
+    }
+
+    .swatch-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      height: 4.4cqw;
+      gap: 0.8cqw;
+      padding: 0.5cqw 0.75cqw 0.5cqw 0.5cqw;
+      background: #fdfaf3;
+      border-radius: 0.22cqw;
+      box-shadow: 0 0.45cqw 1cqw rgba(42, 30, 18, 0.2);
+      will-change: transform, opacity;
+    }
+
+    .swatch-chip {
+      width: 3.3cqw;
+      height: 3.3cqw;
+      border-radius: 0.15cqw;
+      flex-shrink: 0;
+      box-shadow: inset 0 0 0 0.08cqw rgba(0, 0, 0, 0.12);
+    }
+
+    .swatch-meta {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .swatch-name {
+      font-family: 'Patrick Hand', cursive;
+      font-size: 1.38cqw;
+      line-height: 1.1;
+      color: #261e17;
+    }
+
+    .swatch-hex {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.72cqw;
+      font-weight: 600;
+      color: #7c6d5f;
+      letter-spacing: 0.04em;
+    }
+
+    .swatch-mini-tape {
+      position: absolute;
+      top: -0.45cqw;
+      right: 1cqw;
+      width: 3.2cqw;
+      height: 0.9cqw;
+      background: rgba(232, 206, 152, 0.72);
+      transform: rotate(6deg);
+    }
+
+    /* Light & Shadow Badges inside zoomed view (00:56 - 01:03) */
+    .light-shadow-badge {
+      position: absolute;
+      z-index: 26;
+      will-change: transform, opacity;
+    }
+
+    .light-shadow-note {
+      padding: 0.42cqw 0.9cqw;
+      font-family: 'Patrick Hand', cursive;
+      font-size: 1.1cqw;
+      line-height: 1.15;
+      white-space: nowrap;
+      color: #241b14;
+      background: #fff9eb;
+    }
+
+    /* Cut-Out Zoom Circles (01:10 - 01:23) */
+    .cutout-wrap {
+      position: absolute;
+      width: 18cqw;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      will-change: transform, opacity;
+    }
+
+    .cutout-circle-frame {
+      position: relative;
+      width: 14.5cqw;
+      height: 14.5cqw;
+      padding: 0.62cqw;
+      border-radius: 50%;
+      background: #fcfaf4;
+      box-shadow:
+        0 1cqw 2.1cqw rgba(42, 30, 18, 0.28),
+        0 0.2cqw 0.5cqw rgba(42, 30, 18, 0.16);
+    }
+
+    .cutout-tape {
+      position: absolute;
+      top: -0.65cqw;
+      left: 50%;
+      width: 4.8cqw;
+      height: 1.35cqw;
+      transform: translateX(-50%) rotate(-4deg);
+      background: repeating-linear-gradient(
+        90deg,
+        rgba(232, 166, 130, 0.82) 0 0.45cqw,
+        rgba(250, 238, 222, 0.85) 0.45cqw 0.9cqw
+      );
+      box-shadow: 0 0.1cqw 0.2cqw rgba(0, 0, 0, 0.15);
+      z-index: 3;
+    }
+
+    .cutout-lens {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      background: #d7d0c3;
+      box-shadow: inset 0 0.2cqw 0.6cqw rgba(0, 0, 0, 0.25);
+    }
+
+    .cutout-lens img {
+      position: absolute;
+      max-width: none;
+      pointer-events: none;
+    }
+
+    .cutout-label {
+      margin-top: -0.7cqw;
+      z-index: 4;
+      padding: 0.48cqw 1.15cqw;
+      background: #fff8e7;
+      font-family: 'Caveat', cursive;
+      font-weight: 700;
+      font-size: 1.48cqw;
+      line-height: 1.12;
+      color: #271f18;
+      text-align: center;
+      max-width: 19cqw;
+    }
+
+    /* Polaroid Comparison Frames (01:30 - 01:41) */
+    .polaroid-wrap {
+      position: absolute;
+      width: 15.8cqw;
+      will-change: transform, opacity;
+    }
+
+    .polaroid-frame {
+      position: relative;
+      background: #fdfbf6;
+      padding: 0.72cqw 0.72cqw 0.95cqw 0.72cqw;
+      border-radius: 0.18cqw;
+      box-shadow:
+        0 0.95cqw 2cqw rgba(40, 28, 16, 0.26),
+        0 0.22cqw 0.45cqw rgba(40, 28, 16, 0.15);
+    }
+
+    .polaroid-tape {
+      position: absolute;
+      top: -0.65cqw;
+      left: 50%;
+      width: 5cqw;
+      height: 1.3cqw;
+      transform: translateX(-50%) rotate(3deg);
+      background: rgba(154, 198, 214, 0.78);
+      box-shadow: 0 0.1cqw 0.2cqw rgba(0, 0, 0, 0.14);
+      z-index: 4;
+    }
+
+    .polaroid-photo {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+      background: #cfc8bb;
+      box-shadow: inset 0 0 0.35cqw rgba(0, 0, 0, 0.2);
+    }
+
+    .polaroid-photo img {
+      position: absolute;
+      max-width: none;
+      pointer-events: none;
+    }
+
+    .polaroid-badge {
+      display: inline-block;
+      margin-top: 0.55cqw;
+      padding: 0.12cqw 0.5cqw;
+      border-radius: 0.18cqw;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.65cqw;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .badge-fg {
+      background: #fde2d8;
+      color: #a43b20;
+    }
+
+    .badge-bg {
+      background: #dff0f8;
+      color: #1f5c7a;
+    }
+
+    .polaroid-caption {
+      margin-top: 0.25cqw;
+      font-family: 'Caveat', cursive;
+      font-weight: 700;
+      font-size: 1.4cqw;
+      line-height: 1.1;
+      color: #251d16;
+    }
+
+    .vanishing-tag {
+      position: absolute;
+      padding: 0.22cqw 0.65cqw;
+      background: rgba(255, 250, 238, 0.92);
+      border: 0.08cqw dashed #c85a32;
+      border-radius: 0.2cqw;
+      font-family: 'Patrick Hand', cursive;
+      font-size: 1.08cqw;
+      color: #a63d1b;
+      transform: translate(-50%, -140%);
+      white-space: nowrap;
+      will-change: transform, opacity;
+    }
+
+    /* ==================== SUBTITLE PAPER STRIP ==================== */
+    .subtitle-strip-wrap {
+      position: absolute;
+      left: 50%;
+      bottom: 1.65cqw;
+      transform: translateX(-50%);
+      z-index: 45;
+      max-width: 78cqw;
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+
+    .subtitle-strip {
+      padding: 0.72cqw 2.2cqw;
+      background: #fffcf4;
+      border-top: 0.08cqw solid rgba(196, 178, 152, 0.45);
+      clip-path: polygon(
+        0.5% 4%, 4% 0%, 10% 3%, 19% 0%, 29% 3%, 41% 0%, 54% 3%, 67% 0%, 79% 3%, 91% 0%, 98% 4%, 99.6% 2%,
+        99% 35%, 100% 65%, 99.2% 96%,
+        94% 100%, 84% 96%, 72% 100%, 58% 96%, 45% 100%, 31% 96%, 18% 100%, 7% 97%, 1% 99%,
+        0% 68%, 0.9% 36%
+      );
+    }
+
+    .subtitle-text {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 600;
+      font-size: 1.24cqw;
+      line-height: 1.42;
+      color: #231b15;
+      text-align: center;
+      letter-spacing: -0.005em;
+    }
+
+    /* ==================== MINIMALIST PLAYBACK DOCK ==================== */
+    .playback-dock {
+      width: min(100vw, calc(100vh * 16 / 9));
+      height: var(--dock-h);
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #221d19;
+      border-top: 1px solid rgba(255, 245, 232, 0.08);
+      color: #ede4d8;
+      overflow: hidden;
+      transition: height 0.2s ease, opacity 0.2s ease;
+    }
+
+    .audio-unlock-pill {
+      position: absolute;
+      top: 1.4cqw;
+      right: 1.8cqw;
+      z-index: 60;
+      display: none;
+      align-items: center;
+      gap: 0.45cqw;
+      padding: 0.45cqw 0.95cqw;
+      border-radius: 999px;
+      border: 0.1cqw solid rgba(255, 245, 232, 0.35);
+      background: rgba(34, 29, 25, 0.85);
+      color: #fff6ea;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.85cqw;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 0.35cqw 0.9cqw rgba(0, 0, 0, 0.35);
+    }
+
+    .audio-unlock-pill.visible {
+      display: inline-flex;
+    }
+
+    body.clean-mode .audio-unlock-pill {
+      display: none;
+    }
+
+    body.clean-mode .playback-dock {
+      height: 0;
+      padding: 0;
+      border: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 12px;
+      border: 1px solid rgba(255, 244, 230, 0.16);
+      border-radius: 7px;
+      background: rgba(255, 248, 240, 0.06);
+      color: #f4ece0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      flex-shrink: 0;
+    }
+
+    .ctrl-btn:hover {
+      background: rgba(255, 248, 240, 0.14);
+      border-color: rgba(255, 244, 230, 0.3);
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.97);
+    }
+
+    body.no-subtitle .subtitle-strip-wrap {
+      display: none;
+    }
+
+    .ctrl-btn.is-active {
+      background: rgba(231, 111, 81, 0.22);
+      border-color: rgba(231, 111, 81, 0.65);
+      color: #ffd8cb;
+    }
+
+    .ctrl-btn.primary {
+      background: #e76f51;
+      border-color: #e76f51;
+      color: #fff;
+      min-width: 84px;
+    }
+
+    .ctrl-btn.primary:hover {
+      background: #f07b5d;
+    }
+
+    .scrubber-wrap {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      height: 32px;
+    }
+
+    .chapter-ticks {
+      position: absolute;
+      left: 7px;
+      right: 7px;
+      top: 50%;
+      height: 10px;
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+
+    .chapter-tick {
+      position: absolute;
+      top: 0;
+      width: 2px;
+      height: 10px;
+      background: rgba(255, 235, 208, 0.45);
+      border-radius: 1px;
+      transform: translateX(-50%);
+    }
+
+    .timeline-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(
+        to right,
+        #e76f51 0%,
+        #e76f51 var(--progress, 0%),
+        rgba(255, 245, 232, 0.18) var(--progress, 0%),
+        rgba(255, 245, 232, 0.18) 100%
+      );
+      outline: none;
+      cursor: pointer;
+      position: relative;
+      z-index: 2;
+    }
+
+    .timeline-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #fff7eb;
+      border: 2px solid #e76f51;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+      cursor: pointer;
+    }
+
+    .timeline-range::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #fff7eb;
+      border: 2px solid #e76f51;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+      cursor: pointer;
+    }
+
+    .time-readout {
+      font-variant-numeric: tabular-nums;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #d8cbba;
+      min-width: 92px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .chapter-pill {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #f4d3a1;
+      background: rgba(244, 211, 161, 0.1);
+      border: 1px solid rgba(244, 211, 161, 0.22);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .clean-exit-pill {
+      position: fixed;
+      right: 14px;
+      bottom: 14px;
+      z-index: 100;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(28, 24, 21, 0.72);
+      color: #f5ede2;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    body.clean-mode .clean-exit-pill {
+      pointer-events: auto;
+    }
+
+    body.clean-mode:hover .clean-exit-pill {
+      opacity: 0.78;
+    }
+  </style>
+</head>
+<body>
+  <!-- Hidden SVG Filter Definitions for Organic Crayon & Paper Texture -->
+  <svg width="0" height="0" style="position:absolute; pointer-events:none;" aria-hidden="true">
+    <defs>
+      <filter id="crayon-rough" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="3" seed="7" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="3.4" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+      <filter id="marker-rough" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="3" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.1" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+  </svg>
+
+  <audio id="voAudio" src="VO test.webm" preload="auto"></audio>
+
+  <div class="app-shell">
+    <div class="stage-viewport">
+      <main class="stage-16x9" id="stageContainer" aria-label="Motion Graphics Edukasi Seni Rupa — Lembah Ngarai">
+        <!-- 1. Kraft Art Journal Desk Background -->
+        <div class="journal-desk">
+          <svg class="paper-noise-overlay" width="100%" height="100%" preserveAspectRatio="none">
+            <filter id="kraft-grain">
+              <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" stitchTiles="stitch" />
+              <feColorMatrix type="saturate" values="0.2" />
+            </filter>
+            <rect width="100%" height="100%" filter="url(#kraft-grain)" opacity="0.55" />
+          </svg>
+          <div class="journal-binding"></div>
+          <div class="journal-stitches"></div>
+          <div class="journal-corner-doodle doodle-top-right">Catatan Apresiasi Seni Rupa • Hal. 04</div>
+        </div>
+
+        <!-- 2. Camera Rig (Zoom/Pan Layer for Painting + Painting-Anchored Callouts) -->
+        <div class="camera-rig" id="cameraRig">
+          <div class="painting-slot" id="paintingSlot">
+            <div class="painting-card" id="paintingCard">
+              <!-- Washi Tape Corner Strips -->
+              <div class="washi-tape washi-tl" id="washiTL">
+                <div class="washi-tape-inner"></div>
+              </div>
+              <div class="washi-tape washi-br" id="washiBR">
+                <div class="washi-tape-inner"></div>
+              </div>
+
+              <!-- Torn Title Label (00:04.8 - 00:20.0) -->
+              <div class="title-tag-wrap torn-drop" id="titleTag">
+                <div class="torn-paper-box title-tag-card">
+                  <div class="title-tag-kicker">Apresiasi Karya Lukis</div>
+                  <div class="title-tag-main">Lembah Ngarai — Karya: Wakidi</div>
+                </div>
+              </div>
+
+              <!-- Painting Image & Percentage-Anchored Overlays -->
+              <div class="painting-canvas">
+                <img src="Lembah Ngarai Landscape.png" alt="Lukisan Lembah Ngarai karya Wakidi" class="painting-img" />
+
+                <div class="painting-overlay">
+                  <!-- Unsur 1: Tracing Paper & Orange Crayon Contours (00:26 - 00:41) -->
+                  <div class="tracing-paper" id="tracingPaper">
+                    <div class="tracing-paper-badge">Kertas Kalkir • Studi Garis</div>
+                  </div>
+                  <svg class="overlay-svg" id="crayonLayer" viewBox="0 0 1500 1000" preserveAspectRatio="none">
+                    <!-- Mountain Peak & Ridge Contours -->
+                    <path id="crMountainMain" class="draw-path" filter="url(#crayon-rough)"
+                      d="M 160 282 C 320 250, 520 185, 675 112 C 718 92, 745 78, 785 74 C 825 84, 880 120, 990 172 C 1150 235, 1320 268, 1465 288"
+                      fill="none" stroke="#e76f51" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+                    <path id="crMountainRidge" class="draw-path" filter="url(#crayon-rough)"
+                      d="M 755 86 C 720 148, 665 198, 565 256 M 782 88 C 822 142, 910 202, 1020 245 M 695 142 C 635 196, 515 245, 425 278"
+                      fill="none" stroke="#e76f51" stroke-width="6.5" stroke-linecap="round" />
+                    <!-- Left Canyon Cliff Rim & Vertical Curves -->
+                    <path id="crCliffLeft" class="draw-path" filter="url(#crayon-rough)"
+                      d="M 185 375 C 335 370, 525 352, 735 362 M 340 375 C 325 450, 315 540, 322 615 M 445 368 C 430 435, 422 510, 426 575 M 575 362 C 562 415, 558 465, 562 508"
+                      fill="none" stroke="#e76f51" stroke-width="7.5" stroke-linecap="round" />
+                    <!-- Right Canyon Cliff Rim & Dramatic Curves -->
+                    <path id="crCliffRight" class="draw-path" filter="url(#crayon-rough)"
+                      d="M 1410 342 C 1220 344, 1085 352, 985 385 C 962 435, 955 520, 965 595 M 1125 368 C 1110 435, 1105 510, 1115 572 M 1265 354 C 1245 425, 1235 495, 1242 560"
+                      fill="none" stroke="#e76f51" stroke-width="7.5" stroke-linecap="round" />
+                    <!-- Winding S-Curve River -->
+                    <path id="crRiver" class="draw-path" filter="url(#crayon-rough)"
+                      d="M 905 445 C 835 468, 725 495, 610 545 C 515 588, 495 628, 605 648 C 685 662, 540 705, 488 742 C 445 775, 525 812, 655 835"
+                      fill="none" stroke="#f4a261" stroke-width="8.5" stroke-linecap="round" />
+                  </svg>
+                  <div class="crayon-note-label torn-paper-box" id="crayonNote">
+                    Garis meliuk &amp; melengkung yang dinamis
+                  </div>
+
+                  <!-- Object Identification Layer (00:10 - 00:19) -->
+                  <svg class="overlay-svg" id="objArrowLayer" viewBox="0 0 1500 1000" preserveAspectRatio="none">
+                    <!-- 1. Gunung (Pin 50%,20% -> Tag at 27%,14%) -->
+                    <path id="arrGunung" class="draw-path" filter="url(#marker-rough)"
+                      d="M 520 142 C 615 112, 695 135, 742 192"
+                      fill="none" stroke="#221b15" stroke-width="5.5" stroke-linecap="round" />
+                    <path id="arrGunungHead" class="draw-path"
+                      d="M 716 184 L 744 194 L 740 164"
+                      fill="none" stroke="#221b15" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+
+                    <!-- 2. Sungai Berkelok (Pin 42%,65% -> Tag at 18%,68%) -->
+                    <path id="arrSungai" class="draw-path" filter="url(#marker-rough)"
+                      d="M 355 685 C 455 712, 548 696, 618 656"
+                      fill="none" stroke="#221b15" stroke-width="5.5" stroke-linecap="round" />
+                    <path id="arrSungaiHead" class="draw-path"
+                      d="M 592 650 L 621 654 L 606 678"
+                      fill="none" stroke="#221b15" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+
+                    <!-- 3. Persawahan (Pin 55%,60% -> Tag at 78%,49%) -->
+                    <path id="arrSawah" class="draw-path" filter="url(#marker-rough)"
+                      d="M 1055 502 C 972 505, 895 538, 835 592"
+                      fill="none" stroke="#221b15" stroke-width="5.5" stroke-linecap="round" />
+                    <path id="arrSawahHead" class="draw-path"
+                      d="M 862 590 L 833 594 L 844 567"
+                      fill="none" stroke="#221b15" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+
+                    <!-- 4. Rumah-rumah Kecil (Pin 61%,64% -> Tag at 80%,71%) -->
+                    <path id="arrRumah" class="draw-path" filter="url(#marker-rough)"
+                      d="M 1090 710 C 1025 715, 970 688, 926 648"
+                      fill="none" stroke="#221b15" stroke-width="5.5" stroke-linecap="round" />
+                    <path id="arrRumahHead" class="draw-path"
+                      d="M 930 675 L 924 646 L 952 654"
+                      fill="none" stroke="#221b15" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+
+                  <!-- Pushpins at exact percentage coordinates -->
+                  <div class="pushpin" id="pinGunung" style="left: 50%; top: 20%;">
+                    <svg viewBox="0 0 32 32" width="100%" height="100%">
+                      <ellipse cx="16" cy="28" rx="4" ry="2" fill="rgba(0,0,0,0.28)" />
+                      <path d="M 16 17 L 16 28" stroke="#8c969e" stroke-width="2.6" stroke-linecap="round" />
+                      <circle cx="16" cy="11" r="8.5" fill="#d94f38" stroke="#9e2f1d" stroke-width="1.5" />
+                      <circle cx="13.5" cy="8.5" r="2.8" fill="rgba(255,255,255,0.55)" />
+                    </svg>
+                  </div>
+                  <div class="pushpin" id="pinSungai" style="left: 42%; top: 65%;">
+                    <svg viewBox="0 0 32 32" width="100%" height="100%">
+                      <ellipse cx="16" cy="28" rx="4" ry="2" fill="rgba(0,0,0,0.28)" />
+                      <path d="M 16 17 L 16 28" stroke="#8c969e" stroke-width="2.6" stroke-linecap="round" />
+                      <circle cx="16" cy="11" r="8.5" fill="#3a86b8" stroke="#1f587e" stroke-width="1.5" />
+                      <circle cx="13.5" cy="8.5" r="2.8" fill="rgba(255,255,255,0.55)" />
+                    </svg>
+                  </div>
+                  <div class="pushpin" id="pinSawah" style="left: 55%; top: 60%;">
+                    <svg viewBox="0 0 32 32" width="100%" height="100%">
+                      <ellipse cx="16" cy="28" rx="4" ry="2" fill="rgba(0,0,0,0.28)" />
+                      <path d="M 16 17 L 16 28" stroke="#8c969e" stroke-width="2.6" stroke-linecap="round" />
+                      <circle cx="16" cy="11" r="8.5" fill="#6fa345" stroke="#456e24" stroke-width="1.5" />
+                      <circle cx="13.5" cy="8.5" r="2.8" fill="rgba(255,255,255,0.55)" />
+                    </svg>
+                  </div>
+                  <div class="pushpin" id="pinRumah" style="left: 61%; top: 64%;">
+                    <svg viewBox="0 0 32 32" width="100%" height="100%">
+                      <ellipse cx="16" cy="28" rx="4" ry="2" fill="rgba(0,0,0,0.28)" />
+                      <path d="M 16 17 L 16 28" stroke="#8c969e" stroke-width="2.6" stroke-linecap="round" />
+                      <circle cx="16" cy="11" r="8.5" fill="#e09f3e" stroke="#9e6b1d" stroke-width="1.5" />
+                      <circle cx="13.5" cy="8.5" r="2.8" fill="rgba(255,255,255,0.55)" />
+                    </svg>
+                  </div>
+
+                  <!-- Object Torn Paper Tags -->
+                  <div class="obj-tag-wrap torn-drop" id="tagGunung" style="left: 16%; top: 10%;">
+                    <div class="torn-paper-box obj-tag">Perbukitan &amp; Gunung</div>
+                  </div>
+                  <div class="obj-tag-wrap torn-drop" id="tagSungai" style="left: 6%; top: 64%;">
+                    <div class="torn-paper-box obj-tag">Sungai Berkelok</div>
+                  </div>
+                  <div class="obj-tag-wrap torn-drop" id="tagSawah" style="left: 71%; top: 46%;">
+                    <div class="torn-paper-box obj-tag">Persawahan</div>
+                  </div>
+                  <div class="obj-tag-wrap torn-drop" id="tagRumah" style="left: 73%; top: 68%;">
+                    <div class="torn-paper-box obj-tag">Rumah-rumah Kecil</div>
+                  </div>
+
+                  <!-- Unsur 2 Part B: Light & Shadow Hand-Drawn Circles (00:56 - 01:04) -->
+                  <svg class="overlay-svg" id="lightShadowLayer" viewBox="0 0 1500 1000" preserveAspectRatio="none">
+                    <!-- Bright Yellow Circle on Sunlit Right Cliff Wall (~71%, 45%) -->
+                    <path id="circleTerang" class="draw-path" filter="url(#crayon-rough)"
+                      d="M 1068 356 C 1148 348, 1208 398, 1202 465 C 1196 534, 1126 575, 1056 566 C 986 556, 945 496, 962 430 C 976 376, 1020 356, 1076 362"
+                      fill="rgba(244, 196, 48, 0.14)" stroke="#f4c430" stroke-width="8" stroke-linecap="round" />
+                    <!-- Deep Blue Circle on Shaded Cleft / Lower Foliage (~79%, 62%) -->
+                    <path id="circleGelap" class="draw-path" filter="url(#crayon-rough)"
+                      d="M 1196 544 C 1272 536, 1336 588, 1326 654 C 1316 720, 1244 760, 1168 748 C 1094 736, 1054 676, 1072 612 C 1088 558, 1142 540, 1205 548"
+                      fill="rgba(29, 53, 87, 0.16)" stroke="#1d3557" stroke-width="8" stroke-linecap="round" />
+                  </svg>
+
+                  <div class="light-shadow-badge torn-drop" id="badgeTerang" style="left: 61%; top: 27%;">
+                    <div class="torn-paper-box light-shadow-note" style="border-left: 0.25cqw solid #f4c430;">
+                      Area Terang (Cahaya)
+                    </div>
+                  </div>
+                  <div class="light-shadow-badge torn-drop" id="badgeGelap" style="left: 69%; top: 76%;">
+                    <div class="torn-paper-box light-shadow-note" style="border-left: 0.25cqw solid #1d3557;">
+                      Area Gelap (Bayangan)
+                    </div>
+                  </div>
+
+                  <!-- Unsur 3: Sample Target Rings on Painting (01:10 - 01:23) -->
+                  <svg class="overlay-svg" id="textureRingsLayer" viewBox="0 0 1500 1000" preserveAspectRatio="none">
+                    <circle id="ringKasar" cx="270" cy="580" r="68" fill="rgba(231, 111, 81, 0.14)"
+                      stroke="#fffaf0" stroke-width="6" stroke-dasharray="14 10" />
+                    <circle id="ringHalus" cx="1170" cy="220" r="66" fill="rgba(91, 155, 213, 0.14)"
+                      stroke="#fffaf0" stroke-width="6" stroke-dasharray="14 10" />
+                  </svg>
+
+                  <!-- Unsur 4: Perspective Architect Dashed Lines & Reticle (01:28 - 01:41) -->
+                  <svg class="overlay-svg" id="perspectiveLayer" viewBox="0 0 1500 1000" preserveAspectRatio="none">
+                    <!-- Horizon Line -->
+                    <path id="perspHorizon" class="draw-path"
+                      d="M 40 410 L 1460 410"
+                      fill="none" stroke="rgba(61, 53, 46, 0.65)" stroke-width="3.5" stroke-dasharray="14 10" />
+                    <!-- Converging Perspective Rays toward Vanishing Point (810, 410) = (54%, 41%) -->
+                    <path id="perspRay1" class="draw-path"
+                      d="M 75 965 L 810 410"
+                      fill="none" stroke="#c85a32" stroke-width="4.5" stroke-dasharray="16 11" stroke-linecap="round" />
+                    <path id="perspRay2" class="draw-path"
+                      d="M 1425 965 L 810 410"
+                      fill="none" stroke="#c85a32" stroke-width="4.5" stroke-dasharray="16 11" stroke-linecap="round" />
+                    <path id="perspRay3" class="draw-path"
+                      d="M 135 280 L 810 410"
+                      fill="none" stroke="rgba(61, 53, 46, 0.72)" stroke-width="3.5" stroke-dasharray="12 10" stroke-linecap="round" />
+                    <path id="perspRay4" class="draw-path"
+                      d="M 1380 280 L 810 410"
+                      fill="none" stroke="rgba(61, 53, 46, 0.72)" stroke-width="3.5" stroke-dasharray="12 10" stroke-linecap="round" />
+                    <!-- Vanishing Point Reticle -->
+                    <circle id="vpCircle" cx="810" cy="410" r="18" fill="rgba(231, 111, 81, 0.2)" stroke="#c85a32" stroke-width="4" />
+                    <circle id="vpDot" cx="810" cy="410" r="6" fill="#c85a32" />
+                    <!-- Foreground & Background Focus Frames on Painting -->
+                    <rect id="fgBox" x="150" y="650" width="320" height="240" rx="6"
+                      fill="rgba(231, 111, 81, 0.1)" stroke="#e76f51" stroke-width="5" stroke-dasharray="14 9" />
+                    <rect id="bgBox" x="770" y="510" width="185" height="145" rx="6"
+                      fill="rgba(42, 111, 151, 0.1)" stroke="#2a6f97" stroke-width="5" stroke-dasharray="14 9" />
+                  </svg>
+                  <div class="vanishing-tag" id="vpLabel" style="left: 54%; top: 41%;">Titik Hilang (Vanishing Point)</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Stage-Level UI Overlays (Always Sharp & Unclipped at Stage Scale) -->
+        <div class="stage-ui-layer">
+          <!-- Chapter Sticky Note (Top-Left) -->
+          <div class="sticky-note-wrap" id="stickyNoteWrap">
+            <!-- Metallic Paperclip SVG -->
+            <svg class="sticky-paperclip" viewBox="0 0 36 58" fill="none">
+              <path d="M 11 14 L 11 40 C 11 47, 25 47, 25 40 L 25 11 C 25 4, 8 4, 8 12 L 8 45 C 8 54, 28 54, 28 45 L 28 19"
+                stroke="#6c757d" stroke-width="3.2" stroke-linecap="round" />
+              <path d="M 11 14 L 11 40 C 11 47, 25 47, 25 40 L 25 11 C 25 4, 8 4, 8 12 L 8 45 C 8 54, 28 54, 28 45 L 28 19"
+                stroke="#ced4da" stroke-width="1.3" stroke-linecap="round" />
+            </svg>
+            <div class="sticky-note-card" id="stickyNoteCard">
+              <div class="sticky-kicker" id="stickyKicker">Unsur Seni Rupa</div>
+              <div class="sticky-title" id="stickyTitle">1. Garis &amp; Bentuk</div>
+              <div class="sticky-sub" id="stickySub">Garis lengkung alami &amp; dinamis</div>
+            </div>
+          </div>
+
+          <!-- Stage-Level SVG Connectors (Paint Swatch Threads, Texture Links, Polaroid Links) -->
+          <svg class="overlay-svg" id="stageConnectors" viewBox="0 0 1600 900" preserveAspectRatio="none">
+            <!-- Paint Swatch Thread Connectors (00:46 - 00:54) -->
+            <path id="swLine1" class="draw-path" filter="url(#marker-rough)"
+              d="M 1288 134 C 1180 120, 1085 152, 995 194"
+              fill="none" stroke="#5B9BD5" stroke-width="4.2" stroke-linecap="round" />
+            <circle id="swDot1" cx="995" cy="194" r="7" fill="#5B9BD5" stroke="#fff" stroke-width="2.5" />
+
+            <path id="swLine2" class="draw-path" filter="url(#marker-rough)"
+              d="M 1288 229 C 1165 224, 1040 256, 932 304"
+              fill="none" stroke="#386641" stroke-width="4.2" stroke-linecap="round" />
+            <circle id="swDot2" cx="932" cy="304" r="7" fill="#386641" stroke="#fff" stroke-width="2.5" />
+
+            <path id="swLine3" class="draw-path" filter="url(#marker-rough)"
+              d="M 1288 323 C 1170 330, 1070 368, 965 404"
+              fill="none" stroke="#C9A679" stroke-width="4.2" stroke-linecap="round" />
+            <circle id="swDot3" cx="965" cy="404" r="7" fill="#C9A679" stroke="#fff" stroke-width="2.5" />
+
+            <path id="swLine4" class="draw-path" filter="url(#marker-rough)"
+              d="M 1288 418 C 1110 470, 910 492, 712 472"
+              fill="none" stroke="#A7C957" stroke-width="4.2" stroke-linecap="round" />
+            <circle id="swDot4" cx="712" cy="472" r="7" fill="#A7C957" stroke="#fff" stroke-width="2.5" />
+
+            <!-- Texture Cut-Out Connectors (01:10 - 01:23) -->
+            <path id="texLink1" d="M 316 445 Q 375 462 434 476"
+              fill="none" stroke="#e76f51" stroke-width="3.5" stroke-dasharray="10 8" stroke-linecap="round" />
+            <path id="texLink2" d="M 1300 215 Q 1212 228 1124 238"
+              fill="none" stroke="#457b9d" stroke-width="3.5" stroke-dasharray="10 8" stroke-linecap="round" />
+
+            <!-- Polaroid Perspective Connectors (01:30 - 01:41) -->
+            <path id="polLinkFG" d="M 298 552 Q 348 584 399 608"
+              fill="none" stroke="#e76f51" stroke-width="3.5" stroke-dasharray="10 8" stroke-linecap="round" />
+            <path id="polLinkBG" d="M 1302 245 Q 1120 355 937 468"
+              fill="none" stroke="#2a6f97" stroke-width="3.5" stroke-dasharray="10 8" stroke-linecap="round" />
+          </svg>
+
+          <!-- Paint Swatch Cards (00:46 - 00:54) -->
+          <div class="swatch-stack" id="swatchStack">
+            <div class="swatch-card" id="swCard1">
+              <div class="swatch-mini-tape"></div>
+              <div class="swatch-chip" style="background: #5B9BD5;"></div>
+              <div class="swatch-meta">
+                <div class="swatch-name">Langit</div>
+                <div class="swatch-hex">#5B9BD5</div>
+              </div>
+            </div>
+            <div class="swatch-card" id="swCard2">
+              <div class="swatch-mini-tape"></div>
+              <div class="swatch-chip" style="background: #386641;"></div>
+              <div class="swatch-meta">
+                <div class="swatch-name">Pepohonan</div>
+                <div class="swatch-hex">#386641</div>
+              </div>
+            </div>
+            <div class="swatch-card" id="swCard3">
+              <div class="swatch-mini-tape"></div>
+              <div class="swatch-chip" style="background: #C9A679;"></div>
+              <div class="swatch-meta">
+                <div class="swatch-name">Batuan Tebing</div>
+                <div class="swatch-hex">#C9A679</div>
+              </div>
+            </div>
+            <div class="swatch-card" id="swCard4">
+              <div class="swatch-mini-tape"></div>
+              <div class="swatch-chip" style="background: #A7C957;"></div>
+              <div class="swatch-meta">
+                <div class="swatch-name">Tanah</div>
+                <div class="swatch-hex">#A7C957</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cut-Out Zoom Circles for Tekstur (01:10 - 01:23) -->
+          <div class="cutout-wrap" id="cutoutKasar" style="left: 3.5%; top: 35%;">
+            <div class="cutout-circle-frame">
+              <div class="cutout-tape"></div>
+              <div class="cutout-lens">
+                <!-- Zoom 420% x 280% centered on painting (18%, 58%) -->
+                <img src="Lembah Ngarai Landscape.png" alt="Detail Tekstur Kasar"
+                  style="width: 420%; height: 280%; left: -25.6%; top: -112.4%;" />
+              </div>
+            </div>
+            <div class="torn-drop">
+              <div class="torn-paper-box cutout-label">Tekstur Kasar<br/>(Sapuan Tebal &amp; Bertekstur)</div>
+            </div>
+          </div>
+
+          <div class="cutout-wrap" id="cutoutHalus" style="right: 2.5%; top: 9%;">
+            <div class="cutout-circle-frame">
+              <div class="cutout-tape" style="transform: translateX(-50%) rotate(5deg);"></div>
+              <div class="cutout-lens">
+                <!-- Zoom 420% x 280% centered on painting (78%, 22%) -->
+                <img src="Lembah Ngarai Landscape.png" alt="Detail Tekstur Halus"
+                  style="width: 420%; height: 280%; left: -277.6%; top: -11.6%;" />
+              </div>
+            </div>
+            <div class="torn-drop">
+              <div class="torn-paper-box cutout-label">Tekstur Halus<br/>(Sapuan Rata &amp; Lembut)</div>
+            </div>
+          </div>
+
+          <!-- Mini Polaroid Frames for Ruang & Perspektif (01:30 - 01:41) -->
+          <div class="polaroid-wrap" id="polaroidFG" style="left: 2.8%; top: 43%;">
+            <div class="polaroid-frame">
+              <div class="polaroid-tape"></div>
+              <div class="polaroid-photo">
+                <!-- Crop centered on foreground foliage & rock (24%, 74%) -->
+                <img src="Lembah Ngarai Landscape.png" alt="Zona Depan Foreground"
+                  style="width: 240%; height: 213.33%; left: -7.6%; top: -107.86%;" />
+              </div>
+              <span class="polaroid-badge badge-fg">Zona Depan (Foreground)</span>
+              <div class="polaroid-caption">Depan: Ukuran Besar &amp; Detail Jelas</div>
+            </div>
+          </div>
+
+          <div class="polaroid-wrap" id="polaroidBG" style="right: 2.8%; top: 9%;">
+            <div class="polaroid-frame">
+              <div class="polaroid-tape" style="transform: translateX(-50%) rotate(-4deg);"></div>
+              <div class="polaroid-photo">
+                <!-- Crop centered on distant houses & valley/mountain (56%, 52%) -->
+                <img src="Lembah Ngarai Landscape.png" alt="Zona Jauh Background"
+                  style="width: 300%; height: 266.67%; left: -118%; top: -88.67%;" />
+              </div>
+              <span class="polaroid-badge badge-bg">Zona Jauh (Background)</span>
+              <div class="polaroid-caption">Jauh: Ukuran Kecil &amp; Terlihat Samar</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Narration Subtitle Paper Strip -->
+        <div class="subtitle-strip-wrap torn-drop" id="subtitleWrap">
+          <div class="subtitle-strip">
+            <div class="subtitle-text" id="subtitleText">
+              Sekarang, yuk kita amati lukisan Lembah Ngarai karya Wakidi berikut ini.
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="audio-unlock-pill" id="btnUnlockAudio">Klik untuk Aktifkan Audio VO</button>
+      </main>
+    </div>
+
+    <!-- 5. Minimalist Bottom Playback Control Dock (Outside 16:9 Stage) -->
+    <footer class="playback-dock" aria-label="Kontrol Pemutaran Timeline">
+      <button type="button" class="ctrl-btn primary" id="btnPlayPause">Pause</button>
+      <button type="button" class="ctrl-btn" id="btnRestart" title="Ulangi dari 00:00 (Tombol R)">Restart</button>
+
+      <div class="scrubber-wrap">
+        <div class="chapter-ticks" id="chapterTicks"></div>
+        <input type="range" class="timeline-range" id="scrubber" min="0" max="108" step="0.05" value="0" aria-label="Timeline Scrubber" />
+      </div>
+
+      <div class="time-readout" id="timeReadout">00:00 / 01:48</div>
+      <div class="chapter-pill" id="chapterPill">Pembukaan</div>
+      <button type="button" class="ctrl-btn is-active" id="btnMute" title="Aktifkan / Bisukan Audio VO (Tombol M)" aria-pressed="true">Audio: ON</button>
+      <button type="button" class="ctrl-btn is-active" id="btnSubtitle" title="Aktifkan / Nonaktifkan Subtitle (Tombol S)" aria-pressed="true">Subtitle: ON</button>
+      <button type="button" class="ctrl-btn" id="btnClean" title="Sembunyikan kontrol untuk rekam layar (Tombol H)">Mode Rekam</button>
+    </footer>
+  </div>
+
+  <button type="button" class="clean-exit-pill" id="btnExitClean">Tampilkan Kontrol (H)</button>
+
+  <script>
+    (function () {
+      const DURATION = 108;
+
+      // ==================== MATH & EASING HELPERS ====================
+      const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
+      const lerp = (a, b, p) => a + (b - a) * p;
+      const prog = (t, s, e) => clamp01((t - s) / (e - s));
+
+      const easeOutCubic = (p) => 1 - Math.pow(1 - clamp01(p), 3);
+      const easeInOutCubic = (p) => {
+        const x = clamp01(p);
+        return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+      };
+      const easeOutBack = (p) => {
+        const x = clamp01(p);
+        const c1 = 1.70158;
+        const c3 = c1 + 1;
+        return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+      };
+
+      // ==================== DOM REFERENCES ====================
+      const el = {
+        cameraRig: document.getElementById('cameraRig'),
+        paintingSlot: document.getElementById('paintingSlot'),
+        paintingCard: document.getElementById('paintingCard'),
+        washiTL: document.getElementById('washiTL'),
+        washiBR: document.getElementById('washiBR'),
+        titleTag: document.getElementById('titleTag'),
+
+        pinGunung: document.getElementById('pinGunung'),
+        pinSungai: document.getElementById('pinSungai'),
+        pinSawah: document.getElementById('pinSawah'),
+        pinRumah: document.getElementById('pinRumah'),
+        tagGunung: document.getElementById('tagGunung'),
+        tagSungai: document.getElementById('tagSungai'),
+        tagSawah: document.getElementById('tagSawah'),
+        tagRumah: document.getElementById('tagRumah'),
+
+        arrGunung: document.getElementById('arrGunung'),
+        arrGunungHead: document.getElementById('arrGunungHead'),
+        arrSungai: document.getElementById('arrSungai'),
+        arrSungaiHead: document.getElementById('arrSungaiHead'),
+        arrSawah: document.getElementById('arrSawah'),
+        arrSawahHead: document.getElementById('arrSawahHead'),
+        arrRumah: document.getElementById('arrRumah'),
+        arrRumahHead: document.getElementById('arrRumahHead'),
+
+        stickyNoteWrap: document.getElementById('stickyNoteWrap'),
+        stickyNoteCard: document.getElementById('stickyNoteCard'),
+        stickyKicker: document.getElementById('stickyKicker'),
+        stickyTitle: document.getElementById('stickyTitle'),
+        stickySub: document.getElementById('stickySub'),
+
+        tracingPaper: document.getElementById('tracingPaper'),
+        crayonLayer: document.getElementById('crayonLayer'),
+        crMountainMain: document.getElementById('crMountainMain'),
+        crMountainRidge: document.getElementById('crMountainRidge'),
+        crCliffLeft: document.getElementById('crCliffLeft'),
+        crCliffRight: document.getElementById('crCliffRight'),
+        crRiver: document.getElementById('crRiver'),
+        crayonNote: document.getElementById('crayonNote'),
+
+        swatchStack: document.getElementById('swatchStack'),
+        swCard1: document.getElementById('swCard1'),
+        swCard2: document.getElementById('swCard2'),
+        swCard3: document.getElementById('swCard3'),
+        swCard4: document.getElementById('swCard4'),
+        swLine1: document.getElementById('swLine1'),
+        swLine2: document.getElementById('swLine2'),
+        swLine3: document.getElementById('swLine3'),
+        swLine4: document.getElementById('swLine4'),
+        swDot1: document.getElementById('swDot1'),
+        swDot2: document.getElementById('swDot2'),
+        swDot3: document.getElementById('swDot3'),
+        swDot4: document.getElementById('swDot4'),
+
+        lightShadowLayer: document.getElementById('lightShadowLayer'),
+        circleTerang: document.getElementById('circleTerang'),
+        circleGelap: document.getElementById('circleGelap'),
+        badgeTerang: document.getElementById('badgeTerang'),
+        badgeGelap: document.getElementById('badgeGelap'),
+
+        textureRingsLayer: document.getElementById('textureRingsLayer'),
+        ringKasar: document.getElementById('ringKasar'),
+        ringHalus: document.getElementById('ringHalus'),
+        texLink1: document.getElementById('texLink1'),
+        texLink2: document.getElementById('texLink2'),
+        cutoutKasar: document.getElementById('cutoutKasar'),
+        cutoutHalus: document.getElementById('cutoutHalus'),
+
+        perspectiveLayer: document.getElementById('perspectiveLayer'),
+        perspHorizon: document.getElementById('perspHorizon'),
+        perspRay1: document.getElementById('perspRay1'),
+        perspRay2: document.getElementById('perspRay2'),
+        perspRay3: document.getElementById('perspRay3'),
+        perspRay4: document.getElementById('perspRay4'),
+        vpCircle: document.getElementById('vpCircle'),
+        vpDot: document.getElementById('vpDot'),
+        vpLabel: document.getElementById('vpLabel'),
+        fgBox: document.getElementById('fgBox'),
+        bgBox: document.getElementById('bgBox'),
+        polLinkFG: document.getElementById('polLinkFG'),
+        polLinkBG: document.getElementById('polLinkBG'),
+        polaroidFG: document.getElementById('polaroidFG'),
+        polaroidBG: document.getElementById('polaroidBG'),
+
+        subtitleWrap: document.getElementById('subtitleWrap'),
+        subtitleText: document.getElementById('subtitleText'),
+
+        stageContainer: document.getElementById('stageContainer'),
+        voAudio: document.getElementById('voAudio'),
+        btnUnlockAudio: document.getElementById('btnUnlockAudio'),
+        btnPlayPause: document.getElementById('btnPlayPause'),
+        btnRestart: document.getElementById('btnRestart'),
+        scrubber: document.getElementById('scrubber'),
+        timeReadout: document.getElementById('timeReadout'),
+        chapterPill: document.getElementById('chapterPill'),
+        chapterTicks: document.getElementById('chapterTicks'),
+        btnMute: document.getElementById('btnMute'),
+        btnSubtitle: document.getElementById('btnSubtitle'),
+        btnClean: document.getElementById('btnClean'),
+        btnExitClean: document.getElementById('btnExitClean')
+      };
+
+      // Cache SVG path lengths once at startup for crisp progress drawing
+      const pathLengths = new Map();
+      document.querySelectorAll('.draw-path').forEach((pathEl) => {
+        const len = pathEl.getTotalLength();
+        pathLengths.set(pathEl, len);
+        if (!pathEl.getAttribute('stroke-dasharray')) {
+          pathEl.style.strokeDasharray = `${len}`;
+          pathEl.style.strokeDashoffset = `${len}`;
+        }
+      });
+
+      function setStrokeDraw(pathEl, p) {
+        const len = pathLengths.get(pathEl) || 1;
+        const cp = clamp01(p);
+        pathEl.style.strokeDashoffset = `${len * (1 - cp)}`;
+        pathEl.style.opacity = cp > 0.005 ? 1 : 0;
+      }
+
+      // For dashed lines (perspective rays), reveal smoothly using opacity + offset glide
+      function setDashedReveal(pathEl, p, targetOpacity = 1) {
+        const cp = easeOutCubic(p);
+        pathEl.style.opacity = cp * targetOpacity;
+        pathEl.style.strokeDashoffset = `${(1 - cp) * 90}`;
+      }
+
+      // ==================== TRANSCRIPT & CHAPTER DATA ====================
+      const SUBTITLES = [
+        { s: 0.4, e: 9.4, text: 'Sekarang, yuk kita amati lukisan Lembah Ngarai karya Wakidi berikut ini.' },
+        { s: 9.9, e: 19.6, text: 'Nah di lukisan ini kita bisa melihat berbagai objek seperti perbukitan, sungai berkelok, persawahan dan rumah-rumah kecil.' },
+        { s: 20.1, e: 25.9, text: 'Lalu, unsur rupa apa saja ya yang ada dalam lukisan ini? Yang pertama, garis dan bentuk.' },
+        { s: 26.0, e: 32.8, text: 'Coba perhatikan bagian bukit dan ngarainya.' },
+        { s: 32.9, e: 41.4, text: 'Garis-garis yang meliuk dan melengkung di sini, membantu memperlihatkan bentuk perbukitan sekaligus memberikan kesan alami dan dinamis.' },
+        { s: 41.9, e: 46.1, text: 'Berikutnya, warna dan gelap terang.' },
+        { s: 46.2, e: 54.6, text: 'Nah warna di sini digunakan untuk membedakan bagian tanah, batuan, pepohonan dan langit.' },
+        { s: 54.7, e: 64.4, text: 'Sementara itu, perbedaan gelap dan terang juga membantu memperjelas bentuk objek serta memberikan kesan kedalaman pada pemandangan.' },
+        { s: 64.9, e: 69.8, text: 'Selanjutnya ada tekstur.' },
+        { s: 69.9, e: 83.2, text: 'Nah, lewat goresan dan sapuan catnya kita bisa melihat perbedaan tekstur pada permukaan tanah dan batuan ada yang tampak kasar dan ada juga yang terlihat lebih halus.' },
+        { s: 83.9, e: 88.2, text: 'Terakhir ruang dan perspektif.' },
+        { s: 88.3, e: 95.3, text: 'Coba bandingkan ukuran dan posisi objek yang berada di bagian depan dengan objek di kejauhan.' },
+        { s: 95.4, e: 103.6, text: 'Nah, perbedaan ukuran dan posisinya membuat pemandangan terlihat lebih luas dan memiliki kedalaman.' }
+      ];
+
+      const CHAPTERS = [
+        { t: 0, label: 'Pembukaan' },
+        { t: 10, label: 'Identifikasi Objek' },
+        { t: 20, label: '1. Garis & Bentuk' },
+        { t: 42, label: '2. Warna & Gelap Terang' },
+        { t: 65, label: '3. Tekstur' },
+        { t: 84, label: '4. Ruang & Perspektif' },
+        { t: 101, label: 'Penutup' }
+      ];
+
+      const STICKY_STATES = [
+        { start: 22, end: 42, bg: '#fff3b0', title: '1. Garis & Bentuk', sub: 'Garis lengkung alami & dinamis' },
+        { start: 42, end: 65, bg: '#d8f3dc', title: '2. Warna & Gelap Terang', sub: 'Pembeda objek & kedalaman' },
+        { start: 65, end: 84, bg: '#ffd6ba', title: '3. Tekstur', sub: 'Sapuan kuas kasar & halus' },
+        { start: 84, end: 101.2, bg: '#caf0f8', title: '4. Ruang & Perspektif', sub: 'Skala depan & kejauhan' }
+      ];
+
+      // Build chapter tick markers on scrubber
+      CHAPTERS.forEach((ch) => {
+        if (ch.t === 0) return;
+        const tick = document.createElement('div');
+        tick.className = 'chapter-tick';
+        tick.style.left = `${(ch.t / DURATION) * 100}%`;
+        el.chapterTicks.appendChild(tick);
+      });
+
+      function formatTime(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const mm = String(Math.floor(s / 60)).padStart(2, '0');
+        const ss = String(s % 60).padStart(2, '0');
+        return `${mm}:${ss}`;
+      }
+
+      // ==================== RENDER ENGINE (DETERMINISTIC AT t) ====================
+      function renderAt(t) {
+        // 1. Painting Card Entry & Washi Tape (00:00 - 00:09)
+        const cardIn = easeOutBack(prog(t, 0.35, 2.15));
+        const cardOpacity = easeOutCubic(prog(t, 0.25, 0.9));
+        const cardDropY = lerp(-15, 0, cardIn);
+        const cardScale = lerp(1.12, 1.0, cardIn);
+        const cardRot = lerp(-4.8, -0.9, cardIn);
+        el.paintingCard.style.opacity = cardOpacity;
+        el.paintingCard.style.transform = `translateY(${cardDropY}cqw) scale(${cardScale}) rotate(${cardRot}deg)`;
+
+        // Washi tape stick-on reveal via horizontal clip wipe
+        const tlTapeP = easeOutCubic(prog(t, 2.2, 3.35));
+        el.washiTL.style.opacity = tlTapeP > 0.01 ? 1 : 0;
+        el.washiTL.style.clipPath = `inset(0 ${(1 - tlTapeP) * 100}% 0 0)`;
+        el.washiTL.style.transform = `rotate(-34deg) scale(${lerp(1.08, 1, tlTapeP)})`;
+
+        const brTapeP = easeOutCubic(prog(t, 3.2, 4.35));
+        el.washiBR.style.opacity = brTapeP > 0.01 ? 1 : 0;
+        el.washiBR.style.clipPath = `inset(0 0 0 ${(1 - brTapeP) * 100}%)`;
+        el.washiBR.style.transform = `rotate(-31deg) scale(${lerp(1.08, 1, brTapeP)})`;
+
+        // Torn Title Label (00:04.8 - 00:20.0)
+        const titleIn = easeOutBack(prog(t, 4.7, 5.8));
+        const titleOut = 1 - easeOutCubic(prog(t, 19.1, 19.9));
+        const titleVis = titleIn * titleOut;
+        el.titleTag.style.opacity = clamp01(titleVis * 1.15);
+        el.titleTag.style.transform = `scale(${lerp(0.6, 1, titleIn)}) rotate(${lerp(-6, -2.2, titleIn)}deg)`;
+
+        // 2. Camera Rig Motion Across All Chapters
+        let camScale = 1.0;
+        let camTx = 0; // % of stage width
+        let camTy = 0; // % of stage height
+
+        // 00:10 - 00:20: Gentle Zoom-Out for Object Tags
+        const zOutEnter = easeInOutCubic(prog(t, 9.8, 11.4));
+        const zOutExit = easeInOutCubic(prog(t, 19.0, 20.4));
+        const zOutFactor = zOutEnter * (1 - zOutExit);
+        camScale = lerp(camScale, 0.92, zOutFactor);
+        camTy = lerp(camTy, -1.2, zOutFactor);
+
+        // 00:44.5 - 00:55.0: Pan Painting Left so Paint Swatches Fit Cleanly on Right
+        const swPanIn = easeInOutCubic(prog(t, 44.4, 46.0));
+        const swPanOut = easeInOutCubic(prog(t, 54.0, 55.2));
+        const swFactor = swPanIn * (1 - swPanOut);
+        camScale = lerp(camScale, 0.91, swFactor);
+        camTx = lerp(camTx, -10.0, swFactor);
+        camTy = lerp(camTy, -0.8, swFactor);
+
+        // 00:55.0 - 01:04.8: Deep Zoom-In to Right Canyon Cliff (x: 75%, y: 45%)
+        const lsZoomIn = easeInOutCubic(prog(t, 54.9, 56.9));
+        const lsZoomOut = easeInOutCubic(prog(t, 63.2, 64.9));
+        const lsFactor = lsZoomIn * (1 - lsZoomOut);
+        camScale = lerp(camScale, 1.78, lsFactor);
+        camTx = lerp(camTx, -27.8, lsFactor);
+        camTy = lerp(camTy, 7.0, lsFactor);
+
+        el.cameraRig.style.transform = `translate(${camTx}%, ${camTy}%) scale(${camScale})`;
+
+        // 3. Object Identification Pins, Hand-Drawn Arrows & Tags (00:10 - 00:19.8)
+        const objFadeOut = 1 - easeOutCubic(prog(t, 19.0, 19.8));
+        const callouts = [
+          { pin: el.pinGunung, arr: el.arrGunung, head: el.arrGunungHead, tag: el.tagGunung, t0: 11.9, rot: -2.4 },
+          { pin: el.pinSungai, arr: el.arrSungai, head: el.arrSungaiHead, tag: el.tagSungai, t0: 13.9, rot: 2.1 },
+          { pin: el.pinSawah, arr: el.arrSawah, head: el.arrSawahHead, tag: el.tagSawah, t0: 15.9, rot: -1.8 },
+          { pin: el.pinRumah, arr: el.arrRumah, head: el.arrRumahHead, tag: el.tagRumah, t0: 17.0, rot: 2.5 }
+        ];
+
+        callouts.forEach((c) => {
+          const pinP = easeOutBack(prog(t, c.t0, c.t0 + 0.45));
+          const arrP = easeOutCubic(prog(t, c.t0 + 0.2, c.t0 + 0.72));
+          const headP = easeOutCubic(prog(t, c.t0 + 0.62, c.t0 + 0.85));
+          const tagP = easeOutBack(prog(t, c.t0 + 0.45, c.t0 + 0.95));
+
+          c.pin.style.opacity = clamp01(pinP * objFadeOut);
+          c.pin.style.transform = `translate(-50%, -82%) translateY(${lerp(-2.5, 0, pinP)}cqw) scale(${lerp(0.5, 1, pinP)})`;
+
+          setStrokeDraw(c.arr, arrP);
+          setStrokeDraw(c.head, headP);
+          c.arr.style.opacity = objFadeOut * (arrP > 0.01 ? 1 : 0);
+          c.head.style.opacity = objFadeOut * (headP > 0.01 ? 1 : 0);
+
+          c.tag.style.opacity = clamp01(tagP * objFadeOut);
+          c.tag.style.transform = `scale(${lerp(0.65, 1, tagP)}) rotate(${c.rot}deg)`;
+        });
+
+        // 4. Chapter Sticky Note with Paperclip (00:22 - 01:43)
+        let activeSticky = null;
+        for (const st of STICKY_STATES) {
+          if (t >= st.start && t < st.end) {
+            activeSticky = st;
+            break;
+          }
+        }
+        const stickyEnter = easeOutBack(prog(t, 22.0, 22.9));
+        const stickyLeave = 1 - easeOutCubic(prog(t, 101.0, 102.2));
+        const stickyVis = t >= 22.0 ? stickyEnter * stickyLeave : 0;
+
+        if (activeSticky) {
+          el.stickyNoteCard.style.backgroundColor = activeSticky.bg;
+          el.stickyTitle.textContent = activeSticky.title;
+          el.stickySub.textContent = activeSticky.sub;
+        }
+        // Subtle pop pulse whenever switching chapters
+        let swapPulse = 1;
+        [22, 42, 65, 84].forEach((sw) => {
+          if (t >= sw && t < sw + 0.55) {
+            const p = prog(t, sw, sw + 0.55);
+            swapPulse = 1 + Math.sin(p * Math.PI) * 0.08;
+          }
+        });
+        el.stickyNoteWrap.style.opacity = clamp01(stickyVis);
+        el.stickyNoteWrap.style.transform = `scale(${lerp(0.75, 1, stickyEnter) * swapPulse}) rotate(${lerp(-7, -2.5, stickyEnter)}deg)`;
+
+        // 5. Unsur 1: Tracing Paper & Orange Crayon Contours (00:26 - 00:41.9)
+        const trIn = easeOutCubic(prog(t, 26.0, 27.4));
+        const trOut = 1 - easeOutCubic(prog(t, 40.7, 41.8));
+        const trVis = trIn * trOut;
+        el.tracingPaper.style.opacity = trVis;
+        el.tracingPaper.style.transform = `scaleX(${lerp(0.92, 1, trIn)})`;
+
+        el.crayonLayer.style.opacity = trOut;
+        setStrokeDraw(el.crMountainMain, easeOutCubic(prog(t, 27.2, 31.0)));
+        setStrokeDraw(el.crMountainRidge, easeOutCubic(prog(t, 29.4, 32.6)));
+        setStrokeDraw(el.crCliffLeft, easeOutCubic(prog(t, 31.2, 34.8)));
+        setStrokeDraw(el.crCliffRight, easeOutCubic(prog(t, 33.4, 36.8)));
+        setStrokeDraw(el.crRiver, easeOutCubic(prog(t, 35.8, 39.4)));
+
+        const crNoteIn = easeOutBack(prog(t, 36.8, 37.8));
+        el.crayonNote.style.opacity = clamp01(crNoteIn * trOut);
+        el.crayonNote.style.transform = `scale(${lerp(0.7, 1, crNoteIn)}) rotate(-2.5deg)`;
+
+        // 6. Unsur 2 Part A: Paint Swatches & Connecting Threads (00:46 - 00:55)
+        const swOut = 1 - easeOutCubic(prog(t, 53.9, 54.9));
+        const swatches = [
+          { card: el.swCard1, line: el.swLine1, dot: el.swDot1, t0: 46.0 },
+          { card: el.swCard2, line: el.swLine2, dot: el.swDot2, t0: 47.4 },
+          { card: el.swCard3, line: el.swLine3, dot: el.swDot3, t0: 48.8 },
+          { card: el.swCard4, line: el.swLine4, dot: el.swDot4, t0: 50.2 }
+        ];
+
+        swatches.forEach((sw, idx) => {
+          const cIn = easeOutBack(prog(t, sw.t0, sw.t0 + 0.6));
+          const lIn = easeOutCubic(prog(t, sw.t0 + 0.25, sw.t0 + 0.95));
+          const dIn = easeOutBack(prog(t, sw.t0 + 0.85, sw.t0 + 1.15));
+          const tilt = idx % 2 === 0 ? -1.4 : 1.6;
+
+          sw.card.style.opacity = clamp01(cIn * swOut);
+          sw.card.style.transform = `translateX(${lerp(3.5, 0, cIn)}cqw) scale(${lerp(0.85, 1, cIn)}) rotate(${tilt}deg)`;
+          setStrokeDraw(sw.line, lIn);
+          sw.line.style.opacity = swOut * (lIn > 0.01 ? 1 : 0);
+          sw.dot.style.opacity = clamp01(dIn * swOut);
+        });
+
+        // 7. Unsur 2 Part B: Light & Shadow Crayon Circles (00:56.8 - 01:04.2)
+        const lsOut = 1 - easeOutCubic(prog(t, 63.1, 64.1));
+        el.lightShadowLayer.style.opacity = lsOut;
+
+        const cTerangP = easeOutCubic(prog(t, 56.8, 58.6));
+        setStrokeDraw(el.circleTerang, cTerangP);
+        el.circleTerang.style.fillOpacity = cTerangP;
+        const bTerangIn = easeOutBack(prog(t, 57.6, 58.4));
+        el.badgeTerang.style.opacity = clamp01(bTerangIn * lsOut);
+        el.badgeTerang.style.transform = `scale(${lerp(0.7, 1, bTerangIn)}) rotate(-2deg)`;
+
+        const cGelapP = easeOutCubic(prog(t, 59.5, 61.3));
+        setStrokeDraw(el.circleGelap, cGelapP);
+        el.circleGelap.style.fillOpacity = cGelapP;
+        const bGelapIn = easeOutBack(prog(t, 60.3, 61.1));
+        el.badgeGelap.style.opacity = clamp01(bGelapIn * lsOut);
+        el.badgeGelap.style.transform = `scale(${lerp(0.7, 1, bGelapIn)}) rotate(2deg)`;
+
+        // 8. Unsur 3: Tekstur Cut-Out Zoom Circles (01:10 - 01:23.6)
+        const texOut = 1 - easeOutCubic(prog(t, 82.6, 83.7));
+        const kasarIn = easeOutBack(prog(t, 70.0, 71.1));
+        const halusIn = easeOutBack(prog(t, 74.8, 75.9));
+
+        el.cutoutKasar.style.opacity = clamp01(kasarIn * texOut);
+        el.cutoutKasar.style.transform = `scale(${lerp(0.55, 1, kasarIn)}) rotate(${lerp(-8, -3, kasarIn)}deg)`;
+        el.ringKasar.style.opacity = clamp01(easeOutCubic(prog(t, 69.8, 70.6)) * texOut);
+        setDashedReveal(el.texLink1, prog(t, 70.4, 71.3), texOut);
+
+        el.cutoutHalus.style.opacity = clamp01(halusIn * texOut);
+        el.cutoutHalus.style.transform = `scale(${lerp(0.55, 1, halusIn)}) rotate(${lerp(8, 2.8, halusIn)}deg)`;
+        el.ringHalus.style.opacity = clamp01(easeOutCubic(prog(t, 74.6, 75.4)) * texOut);
+        setDashedReveal(el.texLink2, prog(t, 75.2, 76.1), texOut);
+
+        // 9. Unsur 4: Ruang & Perspektif + Polaroid Frames (01:28 - 01:43.2)
+        const perspOut = 1 - easeOutCubic(prog(t, 101.0, 102.6));
+        el.perspectiveLayer.style.opacity = perspOut;
+
+        setDashedReveal(el.perspHorizon, prog(t, 88.0, 89.2), 0.75);
+        setDashedReveal(el.perspRay1, prog(t, 88.3, 89.8), 1);
+        setDashedReveal(el.perspRay2, prog(t, 88.6, 90.1), 1);
+        setDashedReveal(el.perspRay3, prog(t, 89.0, 90.4), 0.8);
+        setDashedReveal(el.perspRay4, prog(t, 89.2, 90.6), 0.8);
+
+        const vpIn = easeOutBack(prog(t, 89.4, 90.2));
+        el.vpCircle.style.opacity = vpIn;
+        el.vpDot.style.opacity = vpIn;
+        el.vpLabel.style.opacity = clamp01(vpIn * perspOut);
+        el.vpLabel.style.transform = `translate(-50%, -140%) scale(${lerp(0.6, 1, vpIn)})`;
+
+        // Polaroid 1 (Zona Depan)
+        const fgIn = easeOutBack(prog(t, 90.8, 91.9));
+        el.fgBox.style.opacity = clamp01(easeOutCubic(prog(t, 90.5, 91.2)) * perspOut);
+        setDashedReveal(el.polLinkFG, prog(t, 91.2, 92.0), perspOut);
+        el.polaroidFG.style.opacity = clamp01(fgIn * perspOut);
+        el.polaroidFG.style.transform = `scale(${lerp(0.65, 1, fgIn)}) rotate(${lerp(-7, -3.5, fgIn)}deg)`;
+
+        // Polaroid 2 (Zona Jauh)
+        const bgIn = easeOutBack(prog(t, 94.2, 95.3));
+        el.bgBox.style.opacity = clamp01(easeOutCubic(prog(t, 93.9, 94.6)) * perspOut);
+        setDashedReveal(el.polLinkBG, prog(t, 94.6, 95.4), perspOut);
+        el.polaroidBG.style.opacity = clamp01(bgIn * perspOut);
+        el.polaroidBG.style.transform = `scale(${lerp(0.65, 1, bgIn)}) rotate(${lerp(7, 3.0, bgIn)}deg)`;
+
+        // 10. Synced Subtitle Paper Strip
+        let activeSub = null;
+        if (subtitleEnabled) {
+          for (const sub of SUBTITLES) {
+            if (t >= sub.s && t <= sub.e) {
+              activeSub = sub;
+              break;
+            }
+          }
+        }
+        if (activeSub) {
+          if (el.subtitleText.textContent !== activeSub.text) {
+            el.subtitleText.textContent = activeSub.text;
+          }
+          const subIn = easeOutCubic(prog(t, activeSub.s, activeSub.s + 0.25));
+          const subOut = 1 - easeOutCubic(prog(t, activeSub.e - 0.22, activeSub.e));
+          const subVis = clamp01(subIn * subOut);
+          el.subtitleWrap.style.opacity = subVis;
+          el.subtitleWrap.style.transform = `translateX(-50%) translateY(${lerp(0.8, 0, subIn)}cqw)`;
+        } else {
+          el.subtitleWrap.style.opacity = 0;
+        }
+
+        // 11. Playback UI Readout
+        el.scrubber.value = t.toFixed(2);
+        el.scrubber.style.setProperty('--progress', `${(t / DURATION) * 100}%`);
+        el.timeReadout.textContent = `${formatTime(t)} / 01:48`;
+
+        let chLabel = CHAPTERS[0].label;
+        for (const ch of CHAPTERS) {
+          if (t >= ch.t) chLabel = ch.label;
+        }
+        el.chapterPill.textContent = chLabel;
+      }
+
+      // ==================== PLAYBACK LOOP & CONTROLS ====================
+      let currentTime = 0;
+      let isPlaying = true;
+      let lastFrameMs = null;
+      let subtitleEnabled = true;
+
+      function audioHasEndedAt(t) {
+        return isFinite(el.voAudio.duration) && el.voAudio.duration > 0 && t >= el.voAudio.duration - 0.05;
+      }
+
+      function seekAudioTo(t) {
+        if (el.voAudio.readyState >= 1) {
+          const maxAudio = isFinite(el.voAudio.duration) && el.voAudio.duration > 0 ? el.voAudio.duration : DURATION;
+          el.voAudio.currentTime = Math.max(0, Math.min(t, maxAudio));
+        }
+      }
+
+      function tryPlayAudio() {
+        if (audioHasEndedAt(currentTime)) {
+          el.voAudio.pause();
+          el.btnUnlockAudio.classList.remove('visible');
+          return;
+        }
+        if (el.voAudio.readyState >= 1 && Math.abs(el.voAudio.currentTime - currentTime) > 0.15) {
+          seekAudioTo(currentTime);
+        }
+        const playPromise = el.voAudio.play();
+        if (playPromise && typeof playPromise.then === 'function') {
+          playPromise
+            .then(() => {
+              el.btnUnlockAudio.classList.remove('visible');
+            })
+            .catch(() => {
+              if (isPlaying) {
+                el.btnUnlockAudio.classList.add('visible');
+              }
+            });
+        }
+      }
+
+      function updatePlayButton() {
+        if (currentTime >= DURATION && !isPlaying) {
+          el.btnPlayPause.textContent = 'Replay';
+        } else {
+          el.btnPlayPause.textContent = isPlaying ? 'Pause' : 'Play';
+        }
+      }
+
+      function tick(nowMs) {
+        if (isPlaying) {
+          if (!el.voAudio.paused && !el.voAudio.ended && el.voAudio.readyState >= 2) {
+            currentTime = Math.min(DURATION, el.voAudio.currentTime);
+          } else if (lastFrameMs !== null) {
+            const dt = (nowMs - lastFrameMs) / 1000;
+            currentTime = Math.min(DURATION, currentTime + Math.min(dt, 0.1));
+          }
+          if (currentTime >= DURATION) {
+            isPlaying = false;
+            el.voAudio.pause();
+            updatePlayButton();
+          }
+          lastFrameMs = nowMs;
+          renderAt(currentTime);
+        } else {
+          lastFrameMs = null;
+        }
+        requestAnimationFrame(tick);
+      }
+
+      function togglePlayPause() {
+        if (currentTime >= DURATION) {
+          currentTime = 0;
+          isPlaying = true;
+          seekAudioTo(0);
+          tryPlayAudio();
+        } else {
+          isPlaying = !isPlaying;
+          if (isPlaying) {
+            seekAudioTo(currentTime);
+            tryPlayAudio();
+          } else {
+            el.voAudio.pause();
+            el.btnUnlockAudio.classList.remove('visible');
+          }
+        }
+        lastFrameMs = performance.now();
+        updatePlayButton();
+        renderAt(currentTime);
+      }
+
+      function restartTimeline() {
+        currentTime = 0;
+        isPlaying = true;
+        lastFrameMs = performance.now();
+        seekAudioTo(0);
+        tryPlayAudio();
+        updatePlayButton();
+        renderAt(0);
+      }
+
+      function toggleCleanMode() {
+        document.body.classList.toggle('clean-mode');
+      }
+
+      function toggleMute() {
+        el.voAudio.muted = !el.voAudio.muted;
+        const audioOn = !el.voAudio.muted;
+        el.btnMute.textContent = audioOn ? 'Audio: ON' : 'Audio: OFF';
+        el.btnMute.classList.toggle('is-active', audioOn);
+        el.btnMute.setAttribute('aria-pressed', String(audioOn));
+        if (audioOn && isPlaying && el.voAudio.paused) {
+          tryPlayAudio();
+        }
+      }
+
+      function toggleSubtitle() {
+        subtitleEnabled = !subtitleEnabled;
+        document.body.classList.toggle('no-subtitle', !subtitleEnabled);
+        el.btnSubtitle.textContent = subtitleEnabled ? 'Subtitle: ON' : 'Subtitle: OFF';
+        el.btnSubtitle.classList.toggle('is-active', subtitleEnabled);
+        el.btnSubtitle.setAttribute('aria-pressed', String(subtitleEnabled));
+        renderAt(currentTime);
+      }
+
+      el.voAudio.addEventListener('loadedmetadata', () => {
+        seekAudioTo(currentTime);
+        if (isPlaying && el.voAudio.paused) {
+          tryPlayAudio();
+        }
+      });
+
+      el.btnUnlockAudio.addEventListener('click', (e) => {
+        e.stopPropagation();
+        seekAudioTo(currentTime);
+        tryPlayAudio();
+      });
+
+      el.stageContainer.addEventListener('click', () => {
+        if (el.btnUnlockAudio.classList.contains('visible') && isPlaying) {
+          seekAudioTo(currentTime);
+          tryPlayAudio();
+        }
+      });
+
+      el.btnPlayPause.addEventListener('click', togglePlayPause);
+      el.btnRestart.addEventListener('click', restartTimeline);
+      el.btnMute.addEventListener('click', toggleMute);
+      el.btnSubtitle.addEventListener('click', toggleSubtitle);
+      el.btnClean.addEventListener('click', toggleCleanMode);
+      el.btnExitClean.addEventListener('click', toggleCleanMode);
+
+      el.scrubber.addEventListener('input', (e) => {
+        currentTime = parseFloat(e.target.value) || 0;
+        lastFrameMs = performance.now();
+        seekAudioTo(currentTime);
+        if (isPlaying) {
+          tryPlayAudio();
+        }
+        updatePlayButton();
+        renderAt(currentTime);
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space') {
+          e.preventDefault();
+          togglePlayPause();
+        } else if (e.key === 'r' || e.key === 'R') {
+          restartTimeline();
+        } else if (e.key === 'm' || e.key === 'M') {
+          toggleMute();
+        } else if (e.key === 's' || e.key === 'S') {
+          toggleSubtitle();
+        } else if (e.key === 'h' || e.key === 'H') {
+          toggleCleanMode();
+        } else if (e.code === 'ArrowRight') {
+          currentTime = Math.min(DURATION, currentTime + 2);
+          seekAudioTo(currentTime);
+          if (isPlaying) tryPlayAudio();
+          renderAt(currentTime);
+        } else if (e.code === 'ArrowLeft') {
+          currentTime = Math.max(0, currentTime - 2);
+          seekAudioTo(currentTime);
+          if (isPlaying) tryPlayAudio();
+          renderAt(currentTime);
+        }
+      });
+
+      // Initialize at t = 0 and start animation loop
+      updatePlayButton();
+      renderAt(0);
+      tryPlayAudio();
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
